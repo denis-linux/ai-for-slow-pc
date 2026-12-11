@@ -10,7 +10,12 @@ from paper_search import search
 
 def model(command, prompt):
     print("[Running " + command + "]", file=sys.stderr, flush=True)
-    p = subprocess.run([command, prompt], stdout=subprocess.PIPE, text=True, timeout=900)
+    env = os.environ.copy()
+    if command == "gpt":
+        env.setdefault("EFFORT", "medium")
+        env.setdefault("TOKENS", "4096")
+        env.setdefault("THINK", "0")
+    p = subprocess.run([command, prompt], stdout=subprocess.PIPE, text=True, timeout=1800, env=env)
     if p.returncode or not p.stdout.strip():
         raise RuntimeError(command + " failed")
     return p.stdout.strip()
