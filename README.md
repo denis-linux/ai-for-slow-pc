@@ -109,7 +109,7 @@ Avoid running two GPU instances concurrently on an 8 GiB card. Check actual spee
 
 ## Reasoning mode
 
-GPT-OSS profiles now default to high reasoning effort. Override with `REASONING_EFFORT=medium` or `REASONING_EFFORT=low`. The reference high-effort greeting measured 44.7 prompt tok/s and 30.3 generation tok/s; this does not establish reasoning accuracy or total response latency.
+GPT-OSS profiles default to low reasoning effort. Override with `REASONING_EFFORT=medium` or `REASONING_EFFORT=high`. The reference high-effort greeting measured 44.7 prompt tok/s and 30.3 generation tok/s; this does not establish reasoning accuracy or total response latency.
 
 ```bash
 bash run.sh xeon-rtx3050-gpt-oss20b
@@ -128,7 +128,7 @@ export PATH="$HOME/bin:$PATH"
 gpt "Hello"
 ```
 
-The client starts llama-server automatically and waits for readiness. To start only the API, use `gpt-start`. The server stays resident and listens on 127.0.0.1:8089. Reasoning streams to stderr; answers to stdout. Use EFFORT=low, THINK=0, or TOKENS=4096 to control requests. Set AI_ROOT consistently with installation, and MODEL_FILE for an explicit local GGUF. Logs: $AI_ROOT/logs/gpt-server.log (default root /mnt/fast/xeon-ai). Stop any old GPU model instance before first use. Requires Python 3, curl and flock. Automatic startup is not yet tested on the reference host.
+The client starts llama-server automatically and waits for readiness. To start only the API, use `gpt-start`. The server stays resident and listens on 127.0.0.1:8089. Reasoning is hidden by default; answers stream to stdout. THINK=1 enables reasoning display. Use EFFORT=low, THINK=0, or TOKENS=4096 to control requests. Set AI_ROOT consistently with installation, and MODEL_FILE for an explicit local GGUF. Logs: $AI_ROOT/logs/gpt-server.log (default root /mnt/fast/xeon-ai). Stop any old GPU model instance before first use. Requires Python 3, curl and flock. Automatic startup is not yet tested on the reference host.
 
 ## Stage 2 — OpenCode coding agent
 
@@ -325,7 +325,7 @@ MODEL_FILE=/path/to/model.gguf bash benchmark.sh xeon-rtx3050-gpt-oss20b
 
 ## Режим рассуждений
 
-По умолчанию профили GPT-OSS используют high. Для простых задач можно задать `REASONING_EFFORT=low` или `REASONING_EFFORT=medium`. На коротком приветствии high показал 44,7 токена/с обработки и 30,3 токена/с генерации. Это не тест качества рассуждений или полной задержки ответа.
+По умолчанию профили GPT-OSS используют low. Для сложных задач можно явно задать `REASONING_EFFORT=medium` или `REASONING_EFFORT=high`. На коротком приветствии high показал 44,7 токена/с обработки и 30,3 токена/с генерации. Это не тест качества рассуждений или полной задержки ответа.
 
 Следующие эксперименты: внешняя память, поиск, выполнение кода, независимая проверка ответов и подбор CPU_MOE, потоков и контекста. Пока не реализованы.
 
@@ -339,7 +339,7 @@ export PATH="$HOME/bin:$PATH"
 gpt "Привет"
 ```
 
-Команда gpt сама запускает сервер и ждёт готовности. Отдельный запуск API: gpt-start. Сервер остаётся в памяти и слушает 127.0.0.1:8089. Рассуждения идут в stderr, ответ в stdout. Настройки: EFFORT=low, THINK=0, TOKENS=4096. AI_ROOT должен совпадать с каталогом установки; MODEL_FILE задаёт локальный GGUF. Журнал: $AI_ROOT/logs/gpt-server.log (по умолчанию /mnt/fast/xeon-ai). Перед первым запуском остановите старый экземпляр модели на GPU. Нужны Python 3, curl и flock. Автозапуск пока не проверен на эталонном сервере.
+Команда gpt сама запускает сервер и ждёт готовности. Отдельный запуск API: gpt-start. Сервер остаётся в памяти и слушает 127.0.0.1:8089. Рассуждения скрыты по умолчанию; ответ идёт в stdout. THINK=1 включает вывод рассуждений. Настройки: EFFORT=low, THINK=0, TOKENS=4096. AI_ROOT должен совпадать с каталогом установки; MODEL_FILE задаёт локальный GGUF. Журнал: $AI_ROOT/logs/gpt-server.log (по умолчанию /mnt/fast/xeon-ai). Перед первым запуском остановите старый экземпляр модели на GPU. Нужны Python 3, curl и flock. Автозапуск пока не проверен на эталонном сервере.
 
 ## Этап 2 — агент OpenCode
 
@@ -433,3 +433,11 @@ CTX=65536 TOKENS=16384 CPU_MOE=16 bash api/long.sh research "CPU LLM inference"
 The long profile defaults to 32768 context, 8192 output tokens, 14 CPU MoE layers, medium effort and smaller batches. Optional KV_CACHE_TYPE=q8_0 enables quantized cache with Flash Attention, subject to backend support. GPT-OSS-20B natively supports 131072 context tokens; actual memory and speed must be tested. The long profile is experimental and not yet tested on the reference Xeon. OpenCode's separate context/output limits are unchanged.
 
 Русский: профиль api/long.sh увеличивает контекст до 32K и генерацию до 8K, использует отдельный порт 8091. Перед запуском остановите старый сервер на 8089, чтобы избежать конкуренции за VRAM. При изменении CTX необходимо остановить и перезапустить сервер на 8091. Для 64K/128K нужны отдельные замеры. Настройки OpenCode пока не изменены.
+
+## Final model selection / Итог выбора модели
+
+GPT-OSS-20B low is the selected everyday engineering profile, not a proven accuracy winner. On five Linux/coding prompts, low averaged 30.15 tok/s and 67.35 s total; medium averaged 30.06 tok/s and 291.95 s total; high was stopped before completion. Low produced a C11 compile error (missing math.h) and incorrect diagnostic advice. Medium exhausted 4096 tokens on AVX2. Native terminal call formatting passed in low and medium, but full tool execution was not tested by that benchmark. Other observed generation rates: Mini-agent 1.5B 87.57, AH-Mechanic 4B 42.11, Smeagle 4B 42.01, Qwen3-Coder 30B 27.66, Granite 8B 3.47 tok/s; workloads and offload configurations differ, so these are indicative only.
+
+Default API: EFFORT=low, THINK=0. This minimizes and hides reasoning, not disables internal reasoning computation. Research/long-context and third-party agent settings remain separate. Prefer actual execution and independent verification over repeated self-review. No model demonstrated error-free autonomous administration. The new defaults have not yet been rerun on the reference host.
+
+Русский: выбран GPT-OSS-20B low как инженерный компромисс. Low: 67,35 с на пять запросов, medium: 291,95 с, high остановлен. Скорость около 30 токенов/с. Ошибки остаются; полного отключения внутренних рассуждений не подтверждено. По умолчанию API скрывает их вывод, THINK=1 возвращает отображение. Исследовательские профили и сторонние агенты имеют отдельные настройки. Новые настройки ещё не проверены повторным запуском.
