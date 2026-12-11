@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os, json, time, sqlite3, urllib.request, urllib.parse
+import subprocess, re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from datetime import datetime, timezone
@@ -93,6 +94,62 @@ def analyze(row):
     log(f"ANALYZED [{score}/100] {title}")
     report()
 
+def publish():
+    if os.getenv("RESEARCH_PUBLISH", "0") != "1":
+        return
+    # Dedicated checkout; never stage arbitrary local files.
+    checkout = ROOT / "publish-checkout"
+    remote = "https://github.com/denis-linux/ai-for-slow-pc.git"
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GH_PROMPT_DISABLED="1")
+    def git(*args):
+        return subprocess.run(["git", "-C", str(checkout), *args],
+                              env=env, check=True, timeout=120,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        if not checkout.exists():
+            subprocess.run(["git","clone","--branch","main","--single-branch",remote,str(checkout)],
+                           env=env,check=True,timeout=180,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        if git("remote","get-url","origin").stdout.strip() != remote:
+            raise ValueError("Unexpected remote")
+        git("pull","--rebase","origin","main")
+        db.execute("CREATE TABLE IF NOT EXISTS published (id TEXT PRIMARY KEY)")
+        db.commit()
+        rows = db.execute("""SELECT id,title,url,score,analysis FROM papers
+            WHERE status='analyzed' AND id NOT IN (SELECT id FROM published)
+            ORDER BY discovered LIMIT 100""").fetchall()
+        if not rows:
+            return
+        import hashlib
+        digest = hashlib.sha256(json.dumps(rows,ensure_ascii=False).encode()).hexdigest()[:16]
+        rel = "research-results/" + digest + ".md"
+        target = checkout / rel
+        target.parent.mkdir(exist_ok=True)
+        lines = ["# Automated literature analysis", "",
+                 "AI-generated, abstract-based analysis. Not experimental evidence or verified novelty.", ""]
+        fields = ("summary","method","reported_results","limitations","practical_value","hypothesis","experiment","metrics","hardware_feasible","novelty_candidate")
+        for pid,title,url,score,raw in rows:
+            lines.extend([f"## {title}",url,f"Model relevance score: {score}/100",""])
+            a=json.loads(raw)
+            for k in fields:
+                lines.append(f"**{k}:** {a.get(k,'')}")
+            lines.append("")
+        # Remove HTML, remote image syntax and control characters from generated text.
+        body="\n".join(lines)
+        body=re.sub(r"<[^>]*>", "", body)
+        body=re.sub(r"!\[", "[", body)
+        body=re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", body)
+        target.write_text(body,encoding="utf-8")
+        git("add","--",rel)
+        if git("status","--porcelain","--",rel).stdout.strip():
+            git("-c","user.name=Research Lab","-c","user.email=research-lab@users.noreply.github.com",
+                "commit","-m","Publish automated literature analysis "+digest,"--",rel)
+        git("push","origin","HEAD:main")
+        db.executemany("INSERT OR IGNORE INTO published VALUES (?)",[(r[0],) for r in rows])
+        db.commit()
+        log("PUBLISHED "+rel)
+    except Exception as e:
+        log("PUBLISH ERROR: "+type(e).__name__+"; reports retained for retry")
+
 def cycle():
     log("START RESEARCH CYCLE")
     try:
@@ -116,6 +173,7 @@ def cycle():
             analyze(row)
         except Exception as e:
             log("ANALYSIS ERROR: "+type(e).__name__)
+    publish()
     log("CYCLE COMPLETE")
 
 if __name__=="__main__":
