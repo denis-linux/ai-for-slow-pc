@@ -124,7 +124,7 @@ def publish():
         db.commit()
         rows = db.execute("""SELECT id,title,url,score,analysis FROM papers
             WHERE status='analyzed' AND id NOT IN (SELECT id FROM published)
-            ORDER BY discovered LIMIT 100""").fetchall()
+            ORDER BY discovered LIMIT 1""").fetchall()
         if not rows:
             return
         import hashlib
@@ -158,6 +158,7 @@ def publish():
 
 def cycle():
     log("START RESEARCH CYCLE")
+    publish()
     try:
         huggingface()
     except Exception as e:
@@ -177,6 +178,7 @@ def cycle():
         try:
             log("ANALYZING "+row[1])
             analyze(row)
+            publish()
         except Exception as e:
             log("ANALYSIS ERROR: "+type(e).__name__)
     publish()
