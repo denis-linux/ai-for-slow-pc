@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 export PATH="$HOME/.local/node22/bin:$HOME/.opencode/bin:$HOME/.local/bin:$HOME/bin:$PATH"
+DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="${AI_ROOT:-/mnt/fast/xeon-ai}"
 PORT="${GPT_PORT:-8089}"
 PROXY="${GPT_PROXY_DIR:-$(dirname "$ROOT")/gpt-oss-opencode}"
@@ -55,8 +56,8 @@ mkdir -p "$HOME/bin"
   printf '#!/usr/bin/env bash\nset -Eeuo pipefail\n'
   printf 'export AI_ROOT=%q GPT_PORT=%q\n' "$ROOT" "$PORT"
   printf '%s\n' 'export PATH="$HOME/.local/node22/bin:$HOME/.opencode/bin:$HOME/.local/bin:$HOME/bin:$PATH"'
-  printf '%s\n' 'gpt-start' 'exec opencode -m gpt-oss/custom "$@"'
+  printf 'exec python3 %q "$@"\n' "$DIR/run.py"
 } > "$HOME/bin/gpt-agent"
 chmod +x "$HOME/bin/gpt-agent"
 grep -qxF 'export PATH="$HOME/bin:$PATH"' "$HOME/.bashrc" || echo 'export PATH="$HOME/bin:$PATH"' >> "$HOME/.bashrc"
-echo 'Installed: gpt-agent (any working directory)'
+echo 'Installed: gpt-agent "task" (one-shot, any working directory)'
