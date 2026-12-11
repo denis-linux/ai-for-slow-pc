@@ -15,6 +15,8 @@ def main():
     start=time.monotonic()
     phase=None
     done=False
+    truncated=False
+    has_answer=False
     print("[Processing...]",file=sys.stderr,flush=True)
     with urllib.request.urlopen(req,timeout=600) as response:
         for raw in response:
@@ -35,13 +37,17 @@ def main():
                     phase="thinking"
                     if os.getenv("THINK","1")=="1": print(reasoning,end="",file=sys.stderr,flush=True)
                 if content:
+                    has_answer=True
                     if phase!="answer": print("\n[Answer]",file=sys.stderr,flush=True)
                     phase="answer"
                     print(content,end="",flush=True)
-                if choice.get("finish_reason")=="length": print("\n[Token limit reached]",file=sys.stderr)
+                if choice.get("finish_reason")=="length":
+                    truncated=True
+                    print("\n[Token limit reached]",file=sys.stderr)
     print()
     print(f"[Total: {time.monotonic()-start:.2f} sec]",file=sys.stderr)
     if not done: raise RuntimeError("Stream ended without completion marker")
+    if truncated or not has_answer: raise RuntimeError("Incomplete answer; reduce EFFORT or increase TOKENS within server context")
 
 if __name__=="__main__":
     try: main()
