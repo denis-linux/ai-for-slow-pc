@@ -137,7 +137,7 @@ After Stage 1 and `bash api/install.sh`, install the optional agent:
 ```bash
 bash agent/install.sh
 export PATH="$HOME/bin:$PATH"
-gpt-agent
+gpt-agent "Create hello.c, compile and test it."
 # Or from any project directory:
 gpt-agent run "Inspect this project, implement the requested change and run tests."
 ```
@@ -145,6 +145,10 @@ gpt-agent run "Inspect this project, implement the requested change and run test
 The installer reuses the running API or an existing local GGUF, installs OpenCode and Node.js only if needed, and configures [gpt-oss-opencode](https://github.com/KarazhovAndrii/gpt-oss-opencode) with the actual model ID and context reported by llama.cpp. No engine rebuild or model download during Stage 2. The current directory is the agent workspace; no ai-lab directory is required. Review permissions and proposed shell commands. No automatic root access. Existing OpenCode configuration is merged by upstream setup, which saves a backup. Set AI_ROOT, GPT_PORT or MODEL_FILE if needed. The upstream doctor passed a native read-tool call in 13.8 seconds on the reference machine; a subsequent OpenCode run successfully created hello.c, compiled it with GCC, executed it and returned Hello, World! after Bash permissions were allowed. The integrated installer itself still requires testing.
 
 For unattended operation, explicitly opt in with `AGENT_AUTONOMOUS=1 bash agent/install.sh`. This globally allows all OpenCode tools, including arbitrary shell commands and deletion of user-accessible files. Use only in a trusted, isolated environment; the default installer does not grant these permissions.
+
+### Script integration
+
+`gpt-agent "task"` (or stdin) runs once, emits JSONL events and exits. The prompt requires verification and up to three repair attempts; this is model-guided, not a guaranteed repair loop. The final agent_result event reports exit 0 for model-reported success, 1 for failure/unverified, 124 for timeout (AGENT_TIMEOUT=900 seconds by default, excluding engine startup). The model's success marker is not independent proof; callers should validate artifacts. Interactive use remains available via opencode. The new wrapper has not yet been tested on the reference host.
 
 ## Installation details
 
@@ -344,7 +348,7 @@ gpt "Привет"
 ```bash
 bash agent/install.sh
 export PATH="$HOME/bin:$PATH"
-gpt-agent
+gpt-agent "Create hello.c, compile and test it."
 # Из любого рабочего каталога:
 gpt-agent run "Проанализируй проект, внеси изменения и запусти тесты."
 ```
@@ -352,6 +356,10 @@ gpt-agent run "Проанализируй проект, внеси измене�
 Установщик использует существующий API или локальный GGUF, при необходимости устанавливает OpenCode и Node.js, подключает [gpt-oss-opencode](https://github.com/KarazhovAndrii/gpt-oss-opencode) с фактическим ID модели и контекстом. Движок не пересобирается, веса на втором этапе не скачиваются. Текущий каталог определяет рабочую область агента; ai-lab не требуется. Проверяйте разрешения и команды, автоматического root-доступа нет. Настройщик адаптера объединяет конфигурацию OpenCode и сохраняет резервную копию. При необходимости задайте AI_ROOT, GPT_PORT или MODEL_FILE. Диагностика адаптера подтвердила нативный вызов read за 13,8 секунды; последующий запуск OpenCode успешно создал hello.c, скомпилировал через GCC и получил Hello, World! после разрешения Bash. Сам объединённый установщик ещё не проверен.
 
 Для автономной работы без подтверждений: `AGENT_AUTONOMOUS=1 bash agent/install.sh`. Это глобально разрешает все инструменты OpenCode, включая произвольные команды и удаление доступных пользователю файлов. Используйте только в доверенной изолированной среде; по умолчанию установщик таких разрешений не выдаёт.
+
+### Управление из скриптов
+
+`gpt-agent "задание"` или stdin — одноразовый запуск с JSONL на stdout и завершением процесса. Инструкция модели требует проверки и до трёх попыток исправления; это не гарантия исправления. Итоговое событие agent_result: 0 — модель сообщила об успехе, 1 — ошибка или неподтверждённый результат, 124 — тайм-аут (AGENT_TIMEOUT=900 секунд по умолчанию, без запуска движка). Проверяйте артефакты независимо. Интерактивный режим доступен через opencode. Новый скрипт ещё не проверен на эталонном сервере.
 
 ## Что делает установщик
 
