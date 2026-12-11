@@ -415,3 +415,21 @@ paper-search "CPU LLM inference optimization" | gpt
 Search results and abstracts are untrusted external content. Do not pipe secrets or private files to cloud models. A public API returning HTTP 200 on its home endpoint does not guarantee its search endpoint works. If every provider fails, the command exits nonzero and prints individual errors.
 
 Русский: команда `paper-search` последовательно ищет реальные статьи через OpenAlex, arXiv и Crossref. При отказе одного сервиса пробует следующий. Настройка выполняется `bash research/install.sh` без переустановки нейросети; `--json` выдаёт структурированные результаты, `--days 30` ограничивает даты по метаданным публикаций. Если все источники недоступны, возвращает ошибку, а не выдумывает ссылки. Для более высоких лимитов OpenAlex можно установить бесплатный ключ `OPENALEX_API_KEY`.
+
+
+### Long context / Увеличенный контекст
+
+Research defaults to medium reasoning, 4096 generated tokens and hidden reasoning output (overridable via EFFORT, TOKENS, THINK). Truncated or empty answers now fail explicitly. The existing 8K server configuration is unchanged.
+
+Stop the original local llama-server on port 8089 before starting the separate long-context server (port 8091). Do not run both on an 8 GB GPU. Check the actual server context before changing settings; an already running server is reused and must be stopped before changing CTX.
+
+```bash
+bash api/long.sh "Explain AVX2"
+bash api/long.sh research "ternary LLM inference CPU"
+# After stopping the server on 8091:
+CTX=65536 TOKENS=16384 CPU_MOE=16 bash api/long.sh research "CPU LLM inference"
+```
+
+The long profile defaults to 32768 context, 8192 output tokens, 14 CPU MoE layers, medium effort and smaller batches. Optional KV_CACHE_TYPE=q8_0 enables quantized cache with Flash Attention, subject to backend support. GPT-OSS-20B natively supports 131072 context tokens; actual memory and speed must be tested. The long profile is experimental and not yet tested on the reference Xeon. OpenCode's separate context/output limits are unchanged.
+
+Русский: профиль api/long.sh увеличивает контекст до 32K и генерацию до 8K, использует отдельный порт 8091. Перед запуском остановите старый сервер на 8089, чтобы избежать конкуренции за VRAM. При изменении CTX необходимо остановить и перезапустить сервер на 8091. Для 64K/128K нужны отдельные замеры. Настройки OpenCode пока не изменены.
