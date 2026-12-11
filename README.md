@@ -1,25 +1,44 @@
 # ai-for-slow-pc
 
+[English](#installation-from-scratch--xeon--rtx-3050) | [Русский](#русская-версия)
+
 **Run capable open-weight LLMs on older hardware — CPU-only and CPU + small GPU.**
 
 A growing collection of reproducible inference profiles and installation scripts. First tested target: a 2016-era Intel Xeon server with an 8 GiB NVIDIA GPU. The project is not a new model and does not train or modify GPT-OSS weights; it builds [llama.cpp](https://github.com/ggml-org/llama.cpp) and runs published models efficiently.
 
-## Quick start — Xeon + RTX 3050
+## Installation from scratch — Xeon + RTX 3050
 
-On **Ubuntu/Debian Linux x86_64**, with NVIDIA driver and CUDA Toolkit (including `nvcc`) already installed:
+### 1. Prepare Ubuntu/Debian Linux x86_64
+
+Install a compatible NVIDIA driver using your distribution's instructions if one is not already installed, reboot if required, and verify:
+
+```bash
+nvidia-smi
+sudo apt update
+sudo apt install -y git nvidia-cuda-toolkit
+nvcc --version
+```
+
+If the distribution toolkit is incompatible with llama.cpp, use the [official NVIDIA CUDA installation guide](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/). Do not replace a working driver unnecessarily.
+
+### 2. Download, build and launch
+
+Use a writable installation directory on a disk with sufficient free space (allow at least 30 GB for weights and builds). The following commands work without a pre-existing `/mnt/fast` mount:
 
 ```bash
 git clone https://github.com/denis-linux/ai-for-slow-pc.git
 cd ai-for-slow-pc
+export AI_ROOT="$HOME/xeon-ai"
 bash install.sh
 bash run.sh xeon-rtx3050-gpt-oss20b
 ```
 
 The runner fetches the GPT-OSS-20B GGUF from Hugging Face on first use, unless `MODEL_FILE` points to an existing local GGUF. Model download requires network access. Installation compiles llama.cpp; it **does not reinstall the NVIDIA driver**.
 
-For CPU-only setup without CUDA:
+For CPU-only setup without CUDA (install Git and clone this repository first as above):
 
 ```bash
+export AI_ROOT="$HOME/xeon-ai"
 BUILD_CUDA=0 bash install.sh
 bash run.sh xeon-cpu-gpt-oss20b
 ```
@@ -147,3 +166,153 @@ When introducing another model, **add another profile rather than overwriting th
 ## License and attribution
 
 This repository contains installer and configuration scripts; it does not redistribute GPT-OSS weights or llama.cpp source. Follow the [llama.cpp](https://github.com/ggml-org/llama.cpp) license and the model's upstream license. No performance guarantee is offered for hardware other than the reference system.
+
+---
+
+# Русская версия
+
+**Запуск интеллектуальных моделей с открытыми весами на старых компьютерах — на CPU или совместно с небольшой видеокартой.**
+
+Проект объединяет установщики и профили запуска моделей через [llama.cpp](https://github.com/ggml-org/llama.cpp). Мы не изменяем и не дообучаем веса GPT-OSS. Первая проверенная конфигурация — серверный Xeon 2016 года с RTX 3050.
+
+## Установка с нуля — Xeon + RTX 3050
+
+### 1. Подготовка Ubuntu/Debian Linux x86_64
+
+Если драйвер NVIDIA отсутствует, установите совместимый драйвер по инструкции вашего дистрибутива и при необходимости перезагрузите компьютер. Затем выполните:
+
+```bash
+nvidia-smi
+sudo apt update
+sudo apt install -y git nvidia-cuda-toolkit
+nvcc --version
+```
+
+Если версия CUDA Toolkit из репозитория дистрибутива несовместима с llama.cpp, воспользуйтесь [официальной инструкцией NVIDIA](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/). Переустанавливать работающий драйвер не нужно.
+
+### 2. Скачивание проекта, сборка и запуск
+
+Выберите доступный для записи диск; рекомендуется иметь не менее 30 ГБ свободного пространства под веса и сборки. Следующие команды не требуют наличия диска /mnt/fast:
+
+```bash
+git clone https://github.com/denis-linux/ai-for-slow-pc.git
+cd ai-for-slow-pc
+export AI_ROOT="$HOME/xeon-ai"
+bash install.sh
+bash run.sh xeon-rtx3050-gpt-oss20b
+```
+
+Установщик автоматически поставит зависимости и соберёт llama.cpp с оптимизациями Broadwell и CUDA. При первом запуске модель GPT-OSS-20B GGUF загрузится с Hugging Face. Нужен доступ к интернету.
+
+Для последующих запусков из нового терминала снова задайте тот же AI_ROOT и перейдите в каталог репозитория. На исходном сервере можно использовать стандартный путь /mnt/fast/xeon-ai, если он доступен для записи.
+
+### 3. Запуск только на CPU
+
+Установите Git и клонируйте репозиторий, как указано выше. CUDA и видеокарта не нужны:
+
+```bash
+export AI_ROOT="$HOME/xeon-ai"
+BUILD_CUDA=0 bash install.sh
+bash run.sh xeon-cpu-gpt-oss20b
+```
+
+На уже подготовленной машине можно пропустить установку пакетов и сборку CPU:
+
+```bash
+INSTALL_PACKAGES=0 BUILD_CPU=0 bash install.sh
+```
+
+## Проверенное оборудование
+
+| Компонент | Характеристики |
+|---|---|
+| CPU | Intel Xeon E5-2697 v4, Broadwell-EP (2016) |
+| Ядра / потоки | 18 / 36 |
+| Инструкции | AVX2, FMA3, F16C, BMI1/BMI2; без AVX-512, AMX и VNNI |
+| Кеш | 45 МиБ L3 |
+| RAM | 64 ГБ DDR4 |
+| GPU | NVIDIA GeForce RTX 3050, 8 ГиБ VRAM, compute capability 8.6 |
+| Драйвер | 580.159.03 |
+| CUDA | Драйвер сообщает совместимость до CUDA 13.0; для сборки отдельно нужен nvcc |
+| ОС | Linux, работа через SSH без монитора |
+| Движок | llama.cpp, CUDA + оптимизации Broadwell |
+
+Это эталонная конфигурация, а не обязательные требования для всех будущих профилей. Текущий установщик рассчитан на x86_64 с AVX2.
+
+## Результаты измерений
+
+Модель: `ggml-org/gpt-oss-20b-GGUF`, GPT-OSS-20B, MXFP4 (MoE).
+
+| Режим | Обработка запроса | Генерация | VRAM |
+|---|---:|---:|---:|
+| Только CPU | 71,0 токена/с | 11,4 токена/с | без GPU |
+| CPU + GPU, CPU_MOE=18 | 28,8 токена/с | 21,1 токена/с | ~4185 МиБ |
+| CPU + GPU, CPU_MOE=10 | 44,8 токена/с | **30,1 токена/с** | ~7419 МиБ |
+
+Это отдельные замеры на коротких приветствиях, а не стандартизированный сравнительный бенчмарк. Скорость на длинных запросах может отличаться. При CPU_MOE=10 остаётся около 773 МиБ видеопамяти. При нехватке VRAM увеличьте CPU_MOE до 12 или 14 либо уменьшите CTX.
+
+Параметр --n-cpu-moe оставляет веса экспертов первых N слоёв на CPU. Остальные выгруженные компоненты ускоряются на GPU. Используются RAM, VRAM и обмен по PCIe.
+
+## Команды и настройки
+
+```bash
+# Проверенный гибридный профиль
+bash run.sh xeon-rtx3050-gpt-oss20b
+
+# Больше свободной видеопамяти
+CPU_MOE=12 bash run.sh xeon-rtx3050-gpt-oss20b
+
+# Только CPU
+bash run.sh xeon-cpu-gpt-oss20b
+
+# Локальный файл модели
+MODEL_FILE=/path/to/model.gguf bash run.sh xeon-rtx3050-gpt-oss20b
+
+# Уменьшенный контекст
+CTX=4096 CPU_MOE=10 bash run.sh xeon-rtx3050-gpt-oss20b
+
+# Мониторинг GPU в отдельном SSH-окне
+watch -n 1 nvidia-smi
+
+# Бенчмарк с локальным GGUF
+MODEL_FILE=/path/to/model.gguf bash benchmark.sh xeon-rtx3050-gpt-oss20b
+```
+
+Параметры гибридного профиля: 12 потоков генерации, 36 потоков обработки запроса, CPU_MOE=10, контекст 8192, batch 512, ubatch 256, лимит генерации 4096 токенов. Не запускайте одновременно два экземпляра модели на GPU с 8 ГиБ памяти.
+
+## Что делает установщик
+
+1. Устанавливает зависимости через apt: компилятор, CMake, Ninja, Git и curl.
+2. Проверяет x86_64 и AVX2. Стандартный каталог — /mnt/fast/xeon-ai; переопределяется AI_ROOT.
+3. Использует существующий checkout llama.cpp без автоматического обновления или сброса.
+4. Собирает отдельно CPU-версию с -march=broadwell и гибридную CUDA-версию с архитектурой 86.
+5. Сохраняет журналы сборки и ревизию llama.cpp в каталоге logs.
+
+Если nvcc отсутствует, на подходящем дистрибутиве можно также использовать `INSTALL_CUDA_TOOLKIT=1 bash install.sh`. Версия пакета зависит от дистрибутива. При чистой установке клонируется текущая версия upstream; точное воспроизведение требует совместимой фиксированной ревизии. Новый установщик пока не проверен сквозным запуском на чистой ОС.
+
+## Структура проекта
+
+| Файл | Назначение |
+|---|---|
+| install.sh | Установка и сборка Linux CPU + CUDA |
+| run.sh | Запуск по профилю |
+| benchmark.sh | Бенчмарк локального GGUF |
+| profiles/xeon-rtx3050-gpt-oss20b.env | Проверенный гибридный профиль |
+| profiles/xeon-cpu-gpt-oss20b.env | Профиль CPU-only |
+| README.md | Документация на английском и русском |
+
+## Планы развития
+
+| Направление | Статус |
+|---|---|
+| Xeon + RTX 3050 / GPT-OSS-20B | Проверено вручную: 30,1 токена/с на коротком запросе |
+| Xeon + RTX 3050 / следующая модель | Планируется отдельный профиль |
+| Сравнение MoE на CPU | Планируется |
+| MacBook M5 (Apple Silicon) | Планируется отдельный установщик macos/ с Metal и объединённой памятью; пока не проверено |
+| Тесты интеллекта | Анализ, рассуждения, адаптация, точность и энергозатраты на правильный ответ |
+
+Новые модели добавляются отдельными профилями без изменения рабочей конфигурации GPT-OSS. Настройки CUDA и Broadwell не применяются к Apple Silicon.
+
+## Лицензии
+
+Репозиторий содержит установщики и конфигурации, не распространяет веса моделей или исходники llama.cpp. Соблюдайте лицензии [llama.cpp](https://github.com/ggml-org/llama.cpp) и соответствующих моделей. Производительность на другом оборудовании не гарантируется.
