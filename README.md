@@ -107,6 +107,17 @@ MODEL_FILE=/path/to/model.gguf bash benchmark.sh xeon-rtx3050-gpt-oss20b
 
 Avoid running two GPU instances concurrently on an 8 GiB card. Check actual speed *and correctness*, not only utilization or token throughput.
 
+## Reasoning mode
+
+GPT-OSS profiles now default to high reasoning effort. Override with `REASONING_EFFORT=medium` or `REASONING_EFFORT=low`. The reference high-effort greeting measured 44.7 prompt tok/s and 30.3 generation tok/s; this does not establish reasoning accuracy or total response latency.
+
+```bash
+bash run.sh xeon-rtx3050-gpt-oss20b
+REASONING_EFFORT=low bash run.sh xeon-rtx3050-gpt-oss20b
+```
+
+Next experiments: compare reasoning accuracy and time to correct answer, external retrieval, code execution and independent verification; sweep CPU_MOE, threads and context with fixed prompts. These are planned, not implemented.
+
 ## Installation details
 
 The installer:
@@ -279,6 +290,12 @@ MODEL_FILE=/path/to/model.gguf bash benchmark.sh xeon-rtx3050-gpt-oss20b
 ```
 
 Параметры гибридного профиля: 12 потоков генерации, 36 потоков обработки запроса, CPU_MOE=10, контекст 8192, batch 512, ubatch 256, лимит генерации 4096 токенов. Не запускайте одновременно два экземпляра модели на GPU с 8 ГиБ памяти.
+
+## Режим рассуждений
+
+По умолчанию профили GPT-OSS используют high. Для простых задач можно задать `REASONING_EFFORT=low` или `REASONING_EFFORT=medium`. На коротком приветствии high показал 44,7 токена/с обработки и 30,3 токена/с генерации. Это не тест качества рассуждений или полной задержки ответа.
+
+Следующие эксперименты: внешняя память, поиск, выполнение кода, независимая проверка ответов и подбор CPU_MOE, потоков и контекста. Пока не реализованы.
 
 ## Что делает установщик
 
