@@ -118,6 +118,18 @@ REASONING_EFFORT=low bash run.sh xeon-rtx3050-gpt-oss20b
 
 Next experiments: compare reasoning accuracy and time to correct answer, external retrieval, code execution and independent verification; sweep CPU_MOE, threads and context with fixed prompts. These are planned, not implemented.
 
+## Local API and automatic startup
+
+After building the hybrid backend, run:
+
+```bash
+bash api/install.sh
+export PATH="$HOME/bin:$PATH"
+gpt "Hello"
+```
+
+The client starts llama-server automatically and waits for readiness. To start only the API, use `gpt-start`. The server stays resident and listens on 127.0.0.1:8089. Reasoning streams to stderr; answers to stdout. Use EFFORT=low, THINK=0, or TOKENS=4096 to control requests. Set AI_ROOT consistently with installation, and MODEL_FILE for an explicit local GGUF. Logs: $AI_ROOT/logs/gpt-server.log (default root /mnt/fast/xeon-ai). Stop any old GPU model instance before first use. Requires Python 3, curl and flock. Automatic startup is not yet tested on the reference host.
+
 ## Installation details
 
 The installer:
@@ -296,6 +308,18 @@ MODEL_FILE=/path/to/model.gguf bash benchmark.sh xeon-rtx3050-gpt-oss20b
 По умолчанию профили GPT-OSS используют high. Для простых задач можно задать `REASONING_EFFORT=low` или `REASONING_EFFORT=medium`. На коротком приветствии high показал 44,7 токена/с обработки и 30,3 токена/с генерации. Это не тест качества рассуждений или полной задержки ответа.
 
 Следующие эксперименты: внешняя память, поиск, выполнение кода, независимая проверка ответов и подбор CPU_MOE, потоков и контекста. Пока не реализованы.
+
+## Локальный API и автоматический запуск
+
+После сборки гибридного движка:
+
+```bash
+bash api/install.sh
+export PATH="$HOME/bin:$PATH"
+gpt "Привет"
+```
+
+Команда gpt сама запускает сервер и ждёт готовности. Отдельный запуск API: gpt-start. Сервер остаётся в памяти и слушает 127.0.0.1:8089. Рассуждения идут в stderr, ответ в stdout. Настройки: EFFORT=low, THINK=0, TOKENS=4096. AI_ROOT должен совпадать с каталогом установки; MODEL_FILE задаёт локальный GGUF. Журнал: $AI_ROOT/logs/gpt-server.log (по умолчанию /mnt/fast/xeon-ai). Перед первым запуском остановите старый экземпляр модели на GPU. Нужны Python 3, curl и flock. Автозапуск пока не проверен на эталонном сервере.
 
 ## Что делает установщик
 
