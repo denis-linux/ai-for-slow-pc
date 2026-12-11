@@ -1,0 +1,12 @@
+# Never commit downloaded model weights or build products
+*.gguf
+*.safetensors
+*.bin
+*.ckpt
+*.log
+build/
+build-*/
+.cache/
+models/
+.env
+.DS_Store
