@@ -68,6 +68,7 @@ if [[ "$BUILD_CUDA" == 1 ]]; then
   command -v nvidia-smi >/dev/null || die "nvidia-smi not found. Set BUILD_CUDA=0 for CPU only."
   command -v nvcc >/dev/null || die "CUDA Toolkit nvcc missing. Install toolkit then re-run; driver alone is not enough. See README."
   log "Detected GPU and CUDA compiler"
+  export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
   nvidia-smi --query-gpu=name,memory.total,compute_cap --format=csv || nvidia-smi
   nvcc --version
   log "Building hybrid CUDA/AVX2 backend (SM $CUDA_ARCH)"
