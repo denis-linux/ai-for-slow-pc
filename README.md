@@ -397,3 +397,21 @@ gpt-agent run "Проанализируй проект, внеси измене�
 ## Лицензии
 
 Репозиторий содержит установщики и конфигурации, не распространяет веса моделей или исходники llama.cpp. Соблюдайте лицензии [llama.cpp](https://github.com/ggml-org/llama.cpp) и соответствующих моделей. Производительность на другом оборудовании не гарантируется.
+
+
+### Scientific search / Поиск научных статей
+
+A standalone, standard-library-only scientific search command tries **OpenAlex → arXiv → Crossref** and only returns real API records. It does not depend on OpenCode, Exa, Semantic Scholar or a cloud LLM. Network availability and successful query responses are different checks. OpenAlex currently supports small no-key queries and offers a free key for higher limits; set `OPENALEX_API_KEY` if needed.
+
+```bash
+git pull --ff-only
+bash research/install.sh
+export PATH="$HOME/bin:$PATH"
+paper-search "CPU LLM inference optimization"
+paper-search --days 30 --limit 3 --json "LLM inference CPU"
+paper-search "CPU LLM inference optimization" | gpt
+```
+
+Search results and abstracts are untrusted external content. Do not pipe secrets or private files to cloud models. A public API returning HTTP 200 on its home endpoint does not guarantee its search endpoint works. If every provider fails, the command exits nonzero and prints individual errors.
+
+Русский: команда `paper-search` последовательно ищет реальные статьи через OpenAlex, arXiv и Crossref. При отказе одного сервиса пробует следующий. Настройка выполняется `bash research/install.sh` без переустановки нейросети; `--json` выдаёт структурированные результаты, `--days 30` ограничивает даты по метаданным публикаций. Если все источники недоступны, возвращает ошибку, а не выдумывает ссылки. Для более высоких лимитов OpenAlex можно установить бесплатный ключ `OPENALEX_API_KEY`.
