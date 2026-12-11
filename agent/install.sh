@@ -38,6 +38,18 @@ key=$(mktemp)
 trap 'rm -f "$key"' EXIT
 printf '%s\n' local > "$key"
 (cd "$PROXY"; npm run setup -- --url "http://127.0.0.1:$PORT/v1" --model "${info[0]}" --context "${info[1]}" --key-file "$key" --yes)
+if [[ "${AGENT_AUTONOMOUS:-0}" == 1 ]]; then
+  python3 - <<'PY'
+import json, shutil
+from pathlib import Path
+p = Path.home() / ".config/opencode/opencode.json"
+c = json.loads(p.read_text())
+shutil.copy2(p, str(p) + ".before-autonomous")
+c["permission"] = {"*": "allow"}
+p.write_text(json.dumps(c, indent=2) + "\n")
+print("Autonomous permissions enabled: all user-accessible tools allowed.")
+PY
+fi
 mkdir -p "$HOME/bin"
 {
   printf '#!/usr/bin/env bash\nset -Eeuo pipefail\n'
