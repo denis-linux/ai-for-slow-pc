@@ -38,6 +38,12 @@ else
   export CUDA_VISIBLE_DEVICES=""
 fi
 
+if [[ -n "${REASONING_EFFORT:-}" ]]; then
+  case "$REASONING_EFFORT" in low|medium|high) ;; *) echo "Invalid REASONING_EFFORT" >&2; exit 2;; esac
+  args+=(--chat-template-kwargs "{\"reasoning_effort\":\"$REASONING_EFFORT\"}")
+fi
+echo "Reasoning effort: ${REASONING_EFFORT:-model default}"
+
 echo "Profile: $PROFILE | build: $BUILD | threads: $THREADS | batch threads: $THREADS_BATCH | ctx: $CTX"
 echo "Model: ${MODEL_FILE:-$MODEL_ID}"
 if [[ "$BUILD" == build-hybrid ]]; then echo "MoE CPU layers: $CPU_MOE | GPU layers: $GPU_LAYERS"; fi
