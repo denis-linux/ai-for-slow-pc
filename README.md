@@ -130,6 +130,20 @@ gpt "Hello"
 
 The client starts llama-server automatically and waits for readiness. To start only the API, use `gpt-start`. The server stays resident and listens on 127.0.0.1:8089. Reasoning streams to stderr; answers to stdout. Use EFFORT=low, THINK=0, or TOKENS=4096 to control requests. Set AI_ROOT consistently with installation, and MODEL_FILE for an explicit local GGUF. Logs: $AI_ROOT/logs/gpt-server.log (default root /mnt/fast/xeon-ai). Stop any old GPU model instance before first use. Requires Python 3, curl and flock. Automatic startup is not yet tested on the reference host.
 
+## Stage 2 — OpenCode coding agent
+
+After Stage 1 and `bash api/install.sh`, install the optional agent:
+
+```bash
+bash agent/install.sh
+export PATH="$HOME/bin:$PATH"
+gpt-agent
+# Or from any project directory:
+gpt-agent run "Inspect this project, implement the requested change and run tests."
+```
+
+The installer reuses the running API or an existing local GGUF, installs OpenCode and Node.js only if needed, and configures [gpt-oss-opencode](https://github.com/KarazhovAndrii/gpt-oss-opencode) with the actual model ID and context reported by llama.cpp. No engine rebuild or model download during Stage 2. The current directory is the agent workspace; no ai-lab directory is required. Review permissions and proposed shell commands. No automatic root access. Existing OpenCode configuration is merged by upstream setup, which saves a backup. Set AI_ROOT, GPT_PORT or MODEL_FILE if needed. The upstream doctor passed a native read-tool call in 13.8 seconds on the reference machine; the integrated installer and full coding loop still require testing.
+
 ## Installation details
 
 The installer:
@@ -320,6 +334,20 @@ gpt "Привет"
 ```
 
 Команда gpt сама запускает сервер и ждёт готовности. Отдельный запуск API: gpt-start. Сервер остаётся в памяти и слушает 127.0.0.1:8089. Рассуждения идут в stderr, ответ в stdout. Настройки: EFFORT=low, THINK=0, TOKENS=4096. AI_ROOT должен совпадать с каталогом установки; MODEL_FILE задаёт локальный GGUF. Журнал: $AI_ROOT/logs/gpt-server.log (по умолчанию /mnt/fast/xeon-ai). Перед первым запуском остановите старый экземпляр модели на GPU. Нужны Python 3, curl и flock. Автозапуск пока не проверен на эталонном сервере.
+
+## Этап 2 — агент OpenCode
+
+После первого этапа и `bash api/install.sh`:
+
+```bash
+bash agent/install.sh
+export PATH="$HOME/bin:$PATH"
+gpt-agent
+# Из любого рабочего каталога:
+gpt-agent run "Проанализируй проект, внеси изменения и запусти тесты."
+```
+
+Установщик использует существующий API или локальный GGUF, при необходимости устанавливает OpenCode и Node.js, подключает [gpt-oss-opencode](https://github.com/KarazhovAndrii/gpt-oss-opencode) с фактическим ID модели и контекстом. Движок не пересобирается, веса на втором этапе не скачиваются. Текущий каталог определяет рабочую область агента; ai-lab не требуется. Проверяйте разрешения и команды, автоматического root-доступа нет. Настройщик адаптера объединяет конфигурацию OpenCode и сохраняет резервную копию. При необходимости задайте AI_ROOT, GPT_PORT или MODEL_FILE. Диагностика адаптера подтвердила нативный вызов read за 13,8 секунды; новый объединённый установщик и полный цикл написания и тестирования кода ещё не проверены.
 
 ## Что делает установщик
 
