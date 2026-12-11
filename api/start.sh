@@ -22,7 +22,11 @@ else
     [[ -f "$MODEL" ]] || { echo "Missing model: $MODEL" >&2; exit 1; }
     args=(-m "$MODEL")
   fi
-  nohup "$BIN" "${args[@]}" -ngl 99 --n-cpu-moe "${CPU_MOE:-10}" -t "${THREADS:-12}" -tb "${THREADS_BATCH:-36}" -c "${CTX:-8192}" -b 512 -ub 256 --parallel 1 --host 127.0.0.1 --port "$PORT" >"$ROOT/logs/gpt-server.log" 2>&1 </dev/null 9>&- &
+  extra=()
+  if [[ -n "${KV_CACHE_TYPE:-}" ]]; then
+    extra+=(--flash-attn on --cache-type-k "$KV_CACHE_TYPE" --cache-type-v "$KV_CACHE_TYPE")
+  fi
+  nohup "$BIN" "${args[@]}" -ngl 99 --n-cpu-moe "${CPU_MOE:-10}" -t "${THREADS:-12}" -tb "${THREADS_BATCH:-36}" -c "${CTX:-8192}" -b "${BATCH:-512}" -ub "${UBATCH:-256}" "${extra[@]}" --parallel 1 --host 127.0.0.1 --port "$PORT" >"$ROOT/logs/gpt-server.log" 2>&1 </dev/null 9>&- &
   PID=$!
   echo "$PID" > "$PIDFILE"
 fi
