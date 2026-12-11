@@ -8,6 +8,7 @@ PROFILE_PATH="$SCRIPT_DIR/profiles/$PROFILE.env"
 [[ -f "$PROFILE_PATH" ]] || { echo "Unknown profile: $PROFILE" >&2; exit 2; }
 # Profiles in this repository are trusted shell configuration.
 source "$PROFILE_PATH"
+# Optional global and per-model overrides are provided through environment variables.
 
 ROOT="${AI_ROOT:-/mnt/fast/xeon-ai}"
 BUILD="${LLAMA_BUILD:-build-hybrid}"
