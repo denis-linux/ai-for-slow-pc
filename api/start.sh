@@ -8,6 +8,15 @@ exec 9>"$ROOT/logs/gpt-$PORT.lock"
 flock 9
 health() { curl -fsS --max-time 2 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; }
 health && exit 0
+if [[ "$PORT" == 8089 ]] && command -v systemctl >/dev/null && systemctl is-enabled --quiet gpt-oss.service 2>/dev/null; then
+  echo "Waiting for managed GPT-OSS service..." >&2
+  for ((i=0;i<180;i++)); do
+    health && exit 0
+    sleep 2
+  done
+  echo "Managed service unavailable: inspect systemctl status gpt-oss.service" >&2
+  exit 1
+fi
 PIDFILE="$ROOT/logs/gpt-$PORT.pid"
 if [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
   PID=$(cat "$PIDFILE")
