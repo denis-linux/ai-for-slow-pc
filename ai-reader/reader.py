@@ -4,6 +4,7 @@ P=pathlib.Path
 p=argparse.ArgumentParser()
 p.add_argument("book",type=P);p.add_argument("--out",type=P,required=True)
 p.add_argument("--context",type=int,default=8192)
+p.add_argument("--tools",action="store_true",help="Deduplicate repeated paragraphs and preserve archived facts in final memory")
 a=p.parse_args()
 base="http://127.0.0.1:8089"
 def post(path,body):
@@ -55,8 +56,12 @@ if a.book.suffix.lower()==".pdf":
 else:text=a.book.read_text(encoding="utf-8")
 if not text.strip():raise SystemExit("Empty text; scanned PDF needs OCR")
 a.out.mkdir(parents=True,exist_ok=True)
+original_text=text
+if a.tools:
+    paragraphs=re.split(r"\n\s*\n",text)
+    text="\n\n".join(dict.fromkeys(paragraphs))
 chunks=list(split(text))
-fingerprint=hashlib.sha256(text.encode()).hexdigest()
+fingerprint=hashlib.sha256((("tools-v1\n" if a.tools else "")+original_text).encode()).hexdigest()
 state=a.out/"state.json"
 if state.exists():
     st=json.loads(state.read_text())
@@ -66,7 +71,7 @@ records=st["records"]
 def render():
     atomic(a.out/"context.md",records[-1]["context"] if records else "")
     atomic(a.out/"notes.md","\n\n".join("## Fragment "+str(i+1)+"\n"+r["notes"] for i,r in enumerate(records)))
-    atomic(a.out/"metrics.json",json.dumps({"chunks":len(chunks),"completed":len(records),"source_tokens":sum(r["source_tokens"] for r in records),"notes_tokens":sum(r["notes_tokens"] for r in records),"api_tokens":sum(r["usage"].get("total_tokens",0) for r in records),"seconds":sum(r["seconds"] for r in records)},indent=2))
+    atomic(a.out/"metrics.json",json.dumps({"tools":a.tools,"chunks":len(chunks),"completed":len(records),"source_tokens":sum(r["source_tokens"] for r in records),"notes_tokens":sum(r["notes_tokens"] for r in records),"api_tokens":sum(r["usage"].get("total_tokens",0) for r in records),"seconds":sum(r["seconds"] for r in records)},indent=2))
 render()
 for i in range(len(records),len(chunks)):
     s=chunks[i];print(f"Reading {i+1}/{len(chunks)}",flush=True);start=time.monotonic()
@@ -74,4 +79,9 @@ for i in range(len(records),len(chunks)):
     records.append(dict(x,usage=u,source_tokens=count(s),notes_tokens=count(x["notes"]),seconds=time.monotonic()-start))
     atomic(state,json.dumps(st,ensure_ascii=False));render()
     print("Saved",i+1,flush=True)
+if a.tools and records:
+    archive=(a.out/"notes.md").read_text()
+    memory=(a.out/"context.md").read_text()
+    # Preserve both independent outputs without claiming a missing fact was verified.
+    atomic(a.out/"combined.md",archive+"\n\n## Working memory\n"+memory)
 print("DONE",a.out)
