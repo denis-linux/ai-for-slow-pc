@@ -1,0 +1,468 @@
+JAX: 0.12.1
+DEVICES: [CpuDevice(id=0)]
+X64: False
+
+CASE H=256 T=1 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: sparse_jit
+ACTUAL_BEST_PATH: sparse_jit
+CALIBRATION_SECONDS=2.842
+original             3.893 ms vs_original=   1.000x vs_dense=   0.729x FP64_ERROR=2.1772792e-07
+dense_jit            2.837 ms vs_original=   1.372x vs_dense=   1.000x FP64_ERROR=2.1546955e-07
+sparse_v1           17.614 ms vs_original=   0.221x vs_dense=   0.161x FP64_ERROR=5.4072797e-07
+grouped_v2           6.270 ms vs_original=   0.621x vs_dense=   0.453x FP64_ERROR=5.4713572e-07
+sparse_jit           0.809 ms vs_original=   4.810x vs_dense=   3.506x FP64_ERROR=5.4418879e-07
+adaptive_v3          0.825 ms vs_original=   4.720x vs_dense=   3.440x FP64_ERROR=5.4418879e-07
+ADAPTIVE_REGRET=1.91%
+CALIBRATION_BREAK_EVEN_CALLS=1412
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=256 T=8 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: dense_jit
+ACTUAL_BEST_PATH: dense_jit
+CALIBRATION_SECONDS=4.723
+original             5.168 ms vs_original=   1.000x vs_dense=   0.529x FP64_ERROR=5.6233155e-07
+dense_jit            2.735 ms vs_original=   1.890x vs_dense=   1.000x FP64_ERROR=5.6433042e-07
+sparse_v1           51.650 ms vs_original=   0.100x vs_dense=   0.053x FP64_ERROR=5.6233155e-07
+grouped_v2          13.766 ms vs_original=   0.375x vs_dense=   0.199x FP64_ERROR=5.6570321e-07
+sparse_jit           5.069 ms vs_original=   1.020x vs_dense=   0.540x FP64_ERROR=5.6433042e-07
+adaptive_v3          2.799 ms vs_original=   1.847x vs_dense=   0.977x FP64_ERROR=5.6433042e-07
+ADAPTIVE_REGRET=2.35%
+CALIBRATION_BREAK_EVEN_CALLS=NONE
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=256 T=32 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: dense_jit
+ACTUAL_BEST_PATH: dense_jit
+CALIBRATION_SECONDS=5.397
+original             7.481 ms vs_original=   1.000x vs_dense=   0.542x FP64_ERROR=5.5452373e-07
+dense_jit            4.058 ms vs_original=   1.843x vs_dense=   1.000x FP64_ERROR=5.5589236e-07
+sparse_v1           60.870 ms vs_original=   0.123x vs_dense=   0.067x FP64_ERROR=5.5452373e-07
+grouped_v2          15.634 ms vs_original=   0.479x vs_dense=   0.260x FP64_ERROR=5.5602341e-07
+adaptive_v3          4.198 ms vs_original=   1.782x vs_dense=   0.967x FP64_ERROR=5.5589236e-07
+ADAPTIVE_REGRET=3.45%
+CALIBRATION_BREAK_EVEN_CALLS=NONE
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=256 T=128 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: dense_jit
+ACTUAL_BEST_PATH: dense_jit
+CALIBRATION_SECONDS=6.812
+original            11.074 ms vs_original=   1.000x vs_dense=   0.703x FP64_ERROR=5.8345405e-07
+dense_jit            7.784 ms vs_original=   1.423x vs_dense=   1.000x FP64_ERROR=5.8264579e-07
+sparse_v1           51.845 ms vs_original=   0.214x vs_dense=   0.150x FP64_ERROR=5.8345405e-07
+grouped_v2          15.689 ms vs_original=   0.706x vs_dense=   0.496x FP64_ERROR=5.8311919e-07
+adaptive_v3          7.686 ms vs_original=   1.441x vs_dense=   1.013x FP64_ERROR=5.8264579e-07
+ADAPTIVE_REGRET=-1.26%
+CALIBRATION_BREAK_EVEN_CALLS=69548
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=256 T=128 DTYPE=<class 'jax.numpy.float32'> ROUTING=concentrated
+CALIBRATED_PATH: dense_jit
+ACTUAL_BEST_PATH: dense_jit
+CALIBRATION_SECONDS=1.087
+original            11.499 ms vs_original=   1.000x vs_dense=   0.699x FP64_ERROR=5.6550446e-07
+dense_jit            8.039 ms vs_original=   1.430x vs_dense=   1.000x FP64_ERROR=5.6653012e-07
+sparse_v1           25.726 ms vs_original=   0.447x vs_dense=   0.312x FP64_ERROR=5.6550446e-07
+grouped_v2          10.150 ms vs_original=   1.133x vs_dense=   0.792x FP64_ERROR=5.6681701e-07
+adaptive_v3          8.393 ms vs_original=   1.370x vs_dense=   0.958x FP64_ERROR=5.6653012e-07
+ADAPTIVE_REGRET=4.41%
+CALIBRATION_BREAK_EVEN_CALLS=NONE
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=1 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: sparse_jit
+ACTUAL_BEST_PATH: sparse_jit
+CALIBRATION_SECONDS=4.725
+original           133.647 ms vs_original=   1.000x vs_dense=   0.707x FP64_ERROR=2.7800026e-07
+dense_jit           94.524 ms vs_original=   1.414x vs_dense=   1.000x FP64_ERROR=2.7519201e-07
+sparse_v1           35.279 ms vs_original=   3.788x vs_dense=   2.679x FP64_ERROR=9.2187909e-07
+grouped_v2          14.954 ms vs_original=   8.937x vs_dense=   6.321x FP64_ERROR=9.1988085e-07
+sparse_jit           4.913 ms vs_original=  27.202x vs_dense=  19.239x FP64_ERROR=9.2010875e-07
+adaptive_v3          4.094 ms vs_original=  32.646x vs_dense=  23.089x FP64_ERROR=9.2010875e-07
+ADAPTIVE_REGRET=-16.68%
+CALIBRATION_BREAK_EVEN_CALLS=53
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=8 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: sparse_jit
+ACTUAL_BEST_PATH: sparse_jit
+CALIBRATION_SECONDS=7.076
+original           122.256 ms vs_original=   1.000x vs_dense=   0.851x FP64_ERROR=7.0161812e-07
+dense_jit          104.008 ms vs_original=   1.175x vs_dense=   1.000x FP64_ERROR=7.0234613e-07
+sparse_v1          120.510 ms vs_original=   1.014x vs_dense=   0.863x FP64_ERROR=7.9089309e-07
+grouped_v2          39.350 ms vs_original=   3.107x vs_dense=   2.643x FP64_ERROR=7.9276455e-07
+sparse_jit          32.621 ms vs_original=   3.748x vs_dense=   3.188x FP64_ERROR=9.1984962e-07
+adaptive_v3         34.996 ms vs_original=   3.493x vs_dense=   2.972x FP64_ERROR=9.1984962e-07
+ADAPTIVE_REGRET=7.28%
+CALIBRATION_BREAK_EVEN_CALLS=103
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=32 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: grouped_v2
+ACTUAL_BEST_PATH: grouped_v2
+CALIBRATION_SECONDS=9.010
+original           151.819 ms vs_original=   1.000x vs_dense=   0.666x FP64_ERROR=6.9484244e-07
+dense_jit          101.057 ms vs_original=   1.502x vs_dense=   1.000x FP64_ERROR=6.9482147e-07
+sparse_v1          126.173 ms vs_original=   1.203x vs_dense=   0.801x FP64_ERROR=6.9484244e-07
+grouped_v2          45.352 ms vs_original=   3.348x vs_dense=   2.228x FP64_ERROR=6.9513207e-07
+adaptive_v3         45.973 ms vs_original=   3.302x vs_dense=   2.198x FP64_ERROR=6.9513207e-07
+ADAPTIVE_REGRET=1.37%
+CALIBRATION_BREAK_EVEN_CALLS=164
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=128 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: grouped_v2
+ACTUAL_BEST_PATH: grouped_v2
+CALIBRATION_SECONDS=10.411
+original           187.583 ms vs_original=   1.000x vs_dense=   0.623x FP64_ERROR=6.9082343e-07
+dense_jit          116.790 ms vs_original=   1.606x vs_dense=   1.000x FP64_ERROR=6.9077168e-07
+sparse_v1          114.215 ms vs_original=   1.642x vs_dense=   1.023x FP64_ERROR=6.9082343e-07
+grouped_v2          62.379 ms vs_original=   3.007x vs_dense=   1.872x FP64_ERROR=6.909757e-07
+adaptive_v3         64.758 ms vs_original=   2.897x vs_dense=   1.803x FP64_ERROR=6.909757e-07
+ADAPTIVE_REGRET=3.81%
+CALIBRATION_BREAK_EVEN_CALLS=201
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=128 DTYPE=<class 'jax.numpy.float32'> ROUTING=concentrated
+CALIBRATED_PATH: grouped_v2
+ACTUAL_BEST_PATH: grouped_v2
+CALIBRATION_SECONDS=3.696
+original           192.720 ms vs_original=   1.000x vs_dense=   0.602x FP64_ERROR=6.8471272e-07
+dense_jit          116.048 ms vs_original=   1.661x vs_dense=   1.000x FP64_ERROR=6.847993e-07
+sparse_v1           39.962 ms vs_original=   4.823x vs_dense=   2.904x FP64_ERROR=6.8471272e-07
+grouped_v2          26.753 ms vs_original=   7.204x vs_dense=   4.338x FP64_ERROR=6.8501399e-07
+adaptive_v3         26.065 ms vs_original=   7.394x vs_dense=   4.452x FP64_ERROR=6.8501399e-07
+ADAPTIVE_REGRET=-2.57%
+CALIBRATION_BREAK_EVEN_CALLS=42
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=1 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: sparse_jit
+ACTUAL_BEST_PATH: sparse_jit
+CALIBRATION_SECONDS=11.156
+original           500.919 ms vs_original=   1.000x vs_dense=   0.782x FP64_ERROR=2.6871996e-07
+dense_jit          391.647 ms vs_original=   1.279x vs_dense=   1.000x FP64_ERROR=2.6890923e-07
+sparse_v1          120.920 ms vs_original=   4.143x vs_dense=   3.239x FP64_ERROR=1.1701593e-06
+grouped_v2          79.807 ms vs_original=   6.277x vs_dense=   4.907x FP64_ERROR=1.1699092e-06
+sparse_jit          49.667 ms vs_original=  10.086x vs_dense=   7.885x FP64_ERROR=1.1703502e-06
+adaptive_v3         44.587 ms vs_original=  11.235x vs_dense=   8.784x FP64_ERROR=1.1703502e-06
+ADAPTIVE_REGRET=-10.23%
+CALIBRATION_BREAK_EVEN_CALLS=33
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=8 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: sparse_v1
+ACTUAL_BEST_PATH: sparse_v1
+CALIBRATION_SECONDS=15.555
+original           517.116 ms vs_original=   1.000x vs_dense=   0.737x FP64_ERROR=6.877741e-07
+dense_jit          381.044 ms vs_original=   1.357x vs_dense=   1.000x FP64_ERROR=6.8782446e-07
+sparse_v1          147.495 ms vs_original=   3.506x vs_dense=   2.583x FP64_ERROR=6.877741e-07
+grouped_v2         277.984 ms vs_original=   1.860x vs_dense=   1.371x FP64_ERROR=6.8788412e-07
+sparse_jit         212.153 ms vs_original=   2.437x vs_dense=   1.796x FP64_ERROR=1.2289921e-06
+adaptive_v3        130.587 ms vs_original=   3.960x vs_dense=   2.918x FP64_ERROR=6.877741e-07
+ADAPTIVE_REGRET=-11.46%
+CALIBRATION_BREAK_EVEN_CALLS=63
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=32 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: sparse_v1
+ACTUAL_BEST_PATH: sparse_v1
+CALIBRATION_SECONDS=18.344
+original           563.633 ms vs_original=   1.000x vs_dense=   0.697x FP64_ERROR=6.8273658e-07
+dense_jit          392.984 ms vs_original=   1.434x vs_dense=   1.000x FP64_ERROR=6.8204068e-07
+sparse_v1          241.108 ms vs_original=   2.338x vs_dense=   1.630x FP64_ERROR=6.8273658e-07
+grouped_v2         370.675 ms vs_original=   1.521x vs_dense=   1.060x FP64_ERROR=6.8223161e-07
+adaptive_v3        226.361 ms vs_original=   2.490x vs_dense=   1.736x FP64_ERROR=6.8273658e-07
+ADAPTIVE_REGRET=-6.12%
+CALIBRATION_BREAK_EVEN_CALLS=111
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=128 DTYPE=<class 'jax.numpy.float32'> ROUTING=random
+CALIBRATED_PATH: sparse_v1
+ACTUAL_BEST_PATH: sparse_v1
+CALIBRATION_SECONDS=20.772
+original           715.310 ms vs_original=   1.000x vs_dense=   0.653x FP64_ERROR=6.8297752e-07
+dense_jit          466.927 ms vs_original=   1.532x vs_dense=   1.000x FP64_ERROR=6.8235843e-07
+sparse_v1          263.151 ms vs_original=   2.718x vs_dense=   1.774x FP64_ERROR=6.8297752e-07
+grouped_v2         416.522 ms vs_original=   1.717x vs_dense=   1.121x FP64_ERROR=6.8244704e-07
+adaptive_v3        256.279 ms vs_original=   2.791x vs_dense=   1.822x FP64_ERROR=6.8297752e-07
+ADAPTIVE_REGRET=-2.61%
+CALIBRATION_BREAK_EVEN_CALLS=99
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=128 DTYPE=<class 'jax.numpy.float32'> ROUTING=concentrated
+CALIBRATED_PATH: sparse_v1
+ACTUAL_BEST_PATH: sparse_v1
+CALIBRATION_SECONDS=11.780
+original           701.003 ms vs_original=   1.000x vs_dense=   0.668x FP64_ERROR=6.8450539e-07
+dense_jit          467.920 ms vs_original=   1.498x vs_dense=   1.000x FP64_ERROR=6.8431232e-07
+sparse_v1          112.927 ms vs_original=   6.208x vs_dense=   4.144x FP64_ERROR=6.8450539e-07
+grouped_v2         116.201 ms vs_original=   6.033x vs_dense=   4.027x FP64_ERROR=6.8455002e-07
+adaptive_v3        108.361 ms vs_original=   6.469x vs_dense=   4.318x FP64_ERROR=6.8450539e-07
+ADAPTIVE_REGRET=-4.04%
+CALIBRATION_BREAK_EVEN_CALLS=33
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=256 T=1 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: sparse_jit
+ACTUAL_BEST_PATH: sparse_jit
+CALIBRATION_SECONDS=3.878
+original             3.609 ms vs_original=   1.000x vs_dense=   0.538x FP64_ERROR=0.0031781701
+dense_jit            1.943 ms vs_original=   1.858x vs_dense=   1.000x FP64_ERROR=0.0031781658
+sparse_v1           17.853 ms vs_original=   0.202x vs_dense=   0.109x FP64_ERROR=0.0048882215
+grouped_v2           6.398 ms vs_original=   0.564x vs_dense=   0.304x FP64_ERROR=0.0048882215
+sparse_jit           1.336 ms vs_original=   2.700x vs_dense=   1.454x FP64_ERROR=0.004443315
+adaptive_v3          1.471 ms vs_original=   2.453x vs_dense=   1.320x FP64_ERROR=0.004443315
+ADAPTIVE_REGRET=10.09%
+CALIBRATION_BREAK_EVEN_CALLS=8227
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=256 T=8 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: dense_jit
+ACTUAL_BEST_PATH: dense_jit
+CALIBRATION_SECONDS=5.851
+original             4.173 ms vs_original=   1.000x vs_dense=   0.545x FP64_ERROR=0.0033345285
+dense_jit            2.274 ms vs_original=   1.835x vs_dense=   1.000x FP64_ERROR=0.0033345256
+sparse_v1           64.954 ms vs_original=   0.064x vs_dense=   0.035x FP64_ERROR=0.0051094582
+grouped_v2          16.770 ms vs_original=   0.249x vs_dense=   0.136x FP64_ERROR=0.0051094582
+sparse_jit           9.684 ms vs_original=   0.431x vs_dense=   0.235x FP64_ERROR=0.0047589402
+adaptive_v3          2.113 ms vs_original=   1.975x vs_dense=   1.076x FP64_ERROR=0.0033345256
+ADAPTIVE_REGRET=-7.07%
+CALIBRATION_BREAK_EVEN_CALLS=36378
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=256 T=32 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: dense_jit
+ACTUAL_BEST_PATH: dense_jit
+CALIBRATION_SECONDS=6.464
+original             6.283 ms vs_original=   1.000x vs_dense=   0.627x FP64_ERROR=0.0033749365
+dense_jit            3.940 ms vs_original=   1.595x vs_dense=   1.000x FP64_ERROR=0.0033749355
+sparse_v1           63.775 ms vs_original=   0.099x vs_dense=   0.062x FP64_ERROR=0.0052417648
+grouped_v2          16.673 ms vs_original=   0.377x vs_dense=   0.236x FP64_ERROR=0.0052417648
+adaptive_v3          3.964 ms vs_original=   1.585x vs_dense=   0.994x FP64_ERROR=0.0033749355
+ADAPTIVE_REGRET=0.61%
+CALIBRATION_BREAK_EVEN_CALLS=NONE
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=256 T=128 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: dense_jit
+ACTUAL_BEST_PATH: dense_jit
+CALIBRATION_SECONDS=7.927
+original            10.416 ms vs_original=   1.000x vs_dense=   0.739x FP64_ERROR=0.0034252379
+dense_jit            7.701 ms vs_original=   1.353x vs_dense=   1.000x FP64_ERROR=0.0034252378
+sparse_v1           54.390 ms vs_original=   0.192x vs_dense=   0.142x FP64_ERROR=0.0052334177
+grouped_v2          16.627 ms vs_original=   0.626x vs_dense=   0.463x FP64_ERROR=0.0052334177
+adaptive_v3          7.841 ms vs_original=   1.328x vs_dense=   0.982x FP64_ERROR=0.0034252378
+ADAPTIVE_REGRET=1.83%
+CALIBRATION_BREAK_EVEN_CALLS=NONE
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=256 T=128 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=concentrated
+CALIBRATED_PATH: dense_jit
+ACTUAL_BEST_PATH: dense_jit
+CALIBRATION_SECONDS=1.030
+original            10.850 ms vs_original=   1.000x vs_dense=   0.761x FP64_ERROR=0.0033805
+dense_jit            8.257 ms vs_original=   1.314x vs_dense=   1.000x FP64_ERROR=0.0033804994
+sparse_v1           21.563 ms vs_original=   0.503x vs_dense=   0.383x FP64_ERROR=0.0052114754
+grouped_v2           9.545 ms vs_original=   1.137x vs_dense=   0.865x FP64_ERROR=0.0052114754
+adaptive_v3          8.267 ms vs_original=   1.312x vs_dense=   0.999x FP64_ERROR=0.0033804994
+ADAPTIVE_REGRET=0.13%
+CALIBRATION_BREAK_EVEN_CALLS=NONE
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=1 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: sparse_jit
+ACTUAL_BEST_PATH: sparse_jit
+CALIBRATION_SECONDS=4.893
+original            51.893 ms vs_original=   1.000x vs_dense=   1.019x FP64_ERROR=0.0035072312
+dense_jit           52.874 ms vs_original=   0.981x vs_dense=   1.000x FP64_ERROR=0.0035072338
+sparse_v1           33.192 ms vs_original=   1.563x vs_dense=   1.593x FP64_ERROR=0.005251051
+grouped_v2          13.389 ms vs_original=   3.876x vs_dense=   3.949x FP64_ERROR=0.005251051
+sparse_jit           5.050 ms vs_original=  10.276x vs_dense=  10.470x FP64_ERROR=0.0049746262
+adaptive_v3          5.444 ms vs_original=   9.532x vs_dense=   9.712x FP64_ERROR=0.0049746262
+ADAPTIVE_REGRET=7.81%
+CALIBRATION_BREAK_EVEN_CALLS=104
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=8 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: grouped_v2
+ACTUAL_BEST_PATH: grouped_v2
+CALIBRATION_SECONDS=7.440
+original            51.333 ms vs_original=   1.000x vs_dense=   1.009x FP64_ERROR=0.0034622023
+dense_jit           51.773 ms vs_original=   0.992x vs_dense=   1.000x FP64_ERROR=0.0034622047
+sparse_v1          125.332 ms vs_original=   0.410x vs_dense=   0.413x FP64_ERROR=0.0051526448
+grouped_v2          35.224 ms vs_original=   1.457x vs_dense=   1.470x FP64_ERROR=0.0051526448
+sparse_jit          39.023 ms vs_original=   1.315x vs_dense=   1.327x FP64_ERROR=0.0048462697
+adaptive_v3         36.993 ms vs_original=   1.388x vs_dense=   1.400x FP64_ERROR=0.0051526448
+ADAPTIVE_REGRET=5.02%
+CALIBRATION_BREAK_EVEN_CALLS=504
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=32 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: grouped_v2
+ACTUAL_BEST_PATH: grouped_v2
+CALIBRATION_SECONDS=9.423
+original            71.244 ms vs_original=   1.000x vs_dense=   0.848x FP64_ERROR=0.0033614849
+dense_jit           60.443 ms vs_original=   1.179x vs_dense=   1.000x FP64_ERROR=0.0033614845
+sparse_v1          124.939 ms vs_original=   0.570x vs_dense=   0.484x FP64_ERROR=0.0050832218
+grouped_v2          36.288 ms vs_original=   1.963x vs_dense=   1.666x FP64_ERROR=0.0050832218
+adaptive_v3         36.324 ms vs_original=   1.961x vs_dense=   1.664x FP64_ERROR=0.0050832218
+ADAPTIVE_REGRET=0.10%
+CALIBRATION_BREAK_EVEN_CALLS=391
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=128 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: grouped_v2
+ACTUAL_BEST_PATH: grouped_v2
+CALIBRATION_SECONDS=10.308
+original           117.739 ms vs_original=   1.000x vs_dense=   0.706x FP64_ERROR=0.0033624352
+dense_jit           83.149 ms vs_original=   1.416x vs_dense=   1.000x FP64_ERROR=0.0033624351
+sparse_v1          119.855 ms vs_original=   0.982x vs_dense=   0.694x FP64_ERROR=0.0050835017
+grouped_v2          48.281 ms vs_original=   2.439x vs_dense=   1.722x FP64_ERROR=0.0050835017
+adaptive_v3         49.033 ms vs_original=   2.401x vs_dense=   1.696x FP64_ERROR=0.0050835017
+ADAPTIVE_REGRET=1.56%
+CALIBRATION_BREAK_EVEN_CALLS=303
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=1024 T=128 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=concentrated
+CALIBRATED_PATH: grouped_v2
+ACTUAL_BEST_PATH: grouped_v2
+CALIBRATION_SECONDS=2.485
+original           103.015 ms vs_original=   1.000x vs_dense=   0.705x FP64_ERROR=0.0033612568
+dense_jit           72.614 ms vs_original=   1.419x vs_dense=   1.000x FP64_ERROR=0.003361257
+sparse_v1           28.983 ms vs_original=   3.554x vs_dense=   2.505x FP64_ERROR=0.0050750046
+grouped_v2          23.499 ms vs_original=   4.384x vs_dense=   3.090x FP64_ERROR=0.0050750046
+adaptive_v3         22.943 ms vs_original=   4.490x vs_dense=   3.165x FP64_ERROR=0.0050750046
+ADAPTIVE_REGRET=-2.36%
+CALIBRATION_BREAK_EVEN_CALLS=51
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=1 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: sparse_jit
+ACTUAL_BEST_PATH: sparse_jit
+CALIBRATION_SECONDS=9.460
+original           334.866 ms vs_original=   1.000x vs_dense=   0.825x FP64_ERROR=0.0031984625
+dense_jit          276.223 ms vs_original=   1.212x vs_dense=   1.000x FP64_ERROR=0.0031984652
+sparse_v1           71.011 ms vs_original=   4.716x vs_dense=   3.890x FP64_ERROR=0.0049127025
+grouped_v2          65.786 ms vs_original=   5.090x vs_dense=   4.199x FP64_ERROR=0.0049127025
+sparse_jit          40.381 ms vs_original=   8.293x vs_dense=   6.840x FP64_ERROR=0.0046362273
+adaptive_v3         45.439 ms vs_original=   7.369x vs_dense=   6.079x FP64_ERROR=0.0046362273
+ADAPTIVE_REGRET=12.53%
+CALIBRATION_BREAK_EVEN_CALLS=41
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=8 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: grouped_v2
+ACTUAL_BEST_PATH: grouped_v2
+CALIBRATION_SECONDS=12.623
+original           321.105 ms vs_original=   1.000x vs_dense=   0.838x FP64_ERROR=0.0033610516
+dense_jit          269.207 ms vs_original=   1.193x vs_dense=   1.000x FP64_ERROR=0.003361051
+sparse_v1          128.578 ms vs_original=   2.497x vs_dense=   2.094x FP64_ERROR=0.004994237
+grouped_v2         100.490 ms vs_original=   3.195x vs_dense=   2.679x FP64_ERROR=0.004994237
+sparse_jit         196.871 ms vs_original=   1.631x vs_dense=   1.367x FP64_ERROR=0.0047352315
+adaptive_v3        103.385 ms vs_original=   3.106x vs_dense=   2.604x FP64_ERROR=0.004994237
+ADAPTIVE_REGRET=2.88%
+CALIBRATION_BREAK_EVEN_CALLS=77
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=32 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: grouped_v2
+ACTUAL_BEST_PATH: grouped_v2
+CALIBRATION_SECONDS=14.293
+original           345.097 ms vs_original=   1.000x vs_dense=   0.769x FP64_ERROR=0.0033097444
+dense_jit          265.283 ms vs_original=   1.301x vs_dense=   1.000x FP64_ERROR=0.0033097445
+sparse_v1          168.849 ms vs_original=   2.044x vs_dense=   1.571x FP64_ERROR=0.0050233614
+grouped_v2         149.099 ms vs_original=   2.315x vs_dense=   1.779x FP64_ERROR=0.0050233614
+adaptive_v3        147.615 ms vs_original=   2.338x vs_dense=   1.797x FP64_ERROR=0.0050233614
+ADAPTIVE_REGRET=-1.00%
+CALIBRATION_BREAK_EVEN_CALLS=122
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=128 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=random
+CALIBRATED_PATH: sparse_v1
+ACTUAL_BEST_PATH: sparse_v1
+CALIBRATION_SECONDS=16.368
+original           488.981 ms vs_original=   1.000x vs_dense=   0.621x FP64_ERROR=0.0033591128
+dense_jit          303.797 ms vs_original=   1.610x vs_dense=   1.000x FP64_ERROR=0.0033591127
+sparse_v1          167.095 ms vs_original=   2.926x vs_dense=   1.818x FP64_ERROR=0.0050419878
+grouped_v2         189.471 ms vs_original=   2.581x vs_dense=   1.603x FP64_ERROR=0.0050419878
+adaptive_v3        184.584 ms vs_original=   2.649x vs_dense=   1.646x FP64_ERROR=0.0050419878
+ADAPTIVE_REGRET=10.47%
+CALIBRATION_BREAK_EVEN_CALLS=138
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+CASE H=2048 T=128 DTYPE=<class 'jax.numpy.bfloat16'> ROUTING=concentrated
+CALIBRATED_PATH: sparse_v1
+ACTUAL_BEST_PATH: sparse_v1
+CALIBRATION_SECONDS=7.552
+original           429.693 ms vs_original=   1.000x vs_dense=   0.671x FP64_ERROR=0.0033774257
+dense_jit          288.314 ms vs_original=   1.490x vs_dense=   1.000x FP64_ERROR=0.0033774257
+sparse_v1           51.023 ms vs_original=   8.422x vs_dense=   5.651x FP64_ERROR=0.0050790033
+grouped_v2          53.770 ms vs_original=   7.991x vs_dense=   5.362x FP64_ERROR=0.0050790033
+adaptive_v3         57.767 ms vs_original=   7.438x vs_dense=   4.991x FP64_ERROR=0.0050790033
+ADAPTIVE_REGRET=13.22%
+CALIBRATION_BREAK_EVEN_CALLS=33
+UNSEEN_ROUTING: PASS
+CORRECTNESS: PASS
+
+========== FINAL SUMMARY ==========
+TOTAL_CASES: 30
+CORRECT_SELECTIONS: 30
+WITHIN_10_PERCENT_OF_BEST: 26
+SELECTED_PATHS: {'sparse_jit': 7, 'dense_jit': 8, 'grouped_v2': 9, 'sparse_v1': 6}
+speedup_original MIN= 1.3124279661052154 MAX= 32.64604220531755 GEOMEAN= 3.233615556836854
+speedup_dense MIN= 0.9577881328384812 MAX= 23.089305278210674 GEOMEAN= 2.2768780827859456
+WORST_REGRET_PERCENT: 13.217136989906786
+ALL TESTS PASSED
+	Command being timed: "python -u benchmark.py"
+	User time (seconds): 4478.40
+	System time (seconds): 476.36
+	Percent of CPU this job got: 971%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:30.06
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2492640
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 117569909
+	Voluntary context switches: 1430323
+	Involuntary context switches: 58435
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 888
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
