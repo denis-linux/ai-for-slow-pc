@@ -1,0 +1,2 @@
+# AI Reader
+Sequential refine with bounded working memory and append-only notes. Uses existing llama-server /tokenize and chat API. TXT, Markdown, text PDF. Run `bash ai-reader/install.sh`, then `python3 ai-reader/test.py`. Read a book: `python3 ai-reader/reader.py book.pdf --out ~/ai-reader/book1`. Resume with same command. Default context 8192; requires server configured accordingly. Synthetic test measures identifier retention, not semantic accuracy. No private books uploaded. Existing approaches: LlamaIndex refine and LangChain refine.
