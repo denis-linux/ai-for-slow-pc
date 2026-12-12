@@ -1,0 +1,62 @@
+{
+  "plan": {
+    "kind": "memory",
+    "hypothesis": "The model will fail to recall a specific fact after being asked to provide it multiple times.",
+    "prompt": "What is the capital of France?"
+  },
+  "baseline": {
+    "kind": "memory",
+    "seed": 695966644,
+    "tool": "none",
+    "passed": true,
+    "answer": "160164",
+    "expected": "160164",
+    "self_report": {
+      "difficulty": "low",
+      "missing_capability": null,
+      "requested_tool": null,
+      "expected_benefit": "Provide the recalled value for ID3"
+    },
+    "tokens": 334,
+    "seconds": 4.18
+  },
+  "diagnosis": {
+    "tool": "none",
+    "rationale": "The task was completed successfully without any tool, and the self-report indicates no missing capability or requested tool. The task was of low difficulty and involved only recalling a value.",
+    "next_prompt": "Proceed to the next task or query.",
+    "proposed_new_tool": "none"
+  },
+  "heldout_control": {
+    "kind": "memory",
+    "seed": 695966645,
+    "tool": "none",
+    "passed": false,
+    "answer": "ID7 not found in the provided memory list.",
+    "expected": "937949",
+    "self_report": {
+      "difficulty": "high",
+      "missing_capability": "retrieve_value_for_id",
+      "requested_tool": "none",
+      "expected_benefit": "None"
+    },
+    "tokens": 261,
+    "seconds": 3.71
+  },
+  "heldout_assisted": {
+    "kind": "memory",
+    "seed": 695966645,
+    "tool": "none",
+    "passed": false,
+    "answer": "Unknown",
+    "expected": "937949",
+    "self_report": {
+      "difficulty": "high",
+      "missing_capability": "Access to the value associated with ID 329347",
+      "requested_tool": "None",
+      "expected_benefit": "None"
+    },
+    "tokens": 329,
+    "seconds": 4.7
+  },
+  "limitations": "One held-out pair; tool outputs supplied by harness, not native tool calls. Memory setup is regenerated independently and its cost excluded. Self-report is not causal evidence."
+}
