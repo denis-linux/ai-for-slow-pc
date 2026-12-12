@@ -1,0 +1,56 @@
+/home/denis/intelligence-lab/grok-research/candidate-tests/test_patch.py:16: DeprecationWarning: jax.experimental.shard_map is deprecated in v0.8.0. Used jax.shard_map instead.
+  from jax.experimental.shard_map import shard_map
+JAX: 0.12.1
+DEVICES: [CpuDevice(id=0), CpuDevice(id=1)]
+PASS H=256 FFN=512 T=1 DTYPE=<class 'jax.numpy.float32'> MATMUL=1 ORIGINAL=1.684ms PATCH=1.154ms SPEEDUP=1.460x ERROR=2.67936389e-07
+PASS H=256 FFN=512 T=8 DTYPE=<class 'jax.numpy.float32'> MATMUL=1 ORIGINAL=2.423ms PATCH=2.403ms SPEEDUP=1.008x ERROR=0
+PASS H=256 FFN=512 T=1 DTYPE=<class 'jax.numpy.float32'> MATMUL=2 ORIGINAL=2.347ms PATCH=1.668ms SPEEDUP=1.407x ERROR=2.95353565e-07
+PASS H=256 FFN=512 T=8 DTYPE=<class 'jax.numpy.float32'> MATMUL=2 ORIGINAL=2.697ms PATCH=2.756ms SPEEDUP=0.979x ERROR=0
+PASS H=1024 FFN=2048 T=1 DTYPE=<class 'jax.numpy.float32'> MATMUL=1 ORIGINAL=30.969ms PATCH=10.754ms SPEEDUP=2.880x ERROR=4.15061154e-07
+PASS H=1024 FFN=2048 T=8 DTYPE=<class 'jax.numpy.float32'> MATMUL=1 ORIGINAL=27.909ms PATCH=30.984ms SPEEDUP=0.901x ERROR=0
+PASS H=1024 FFN=2048 T=1 DTYPE=<class 'jax.numpy.float32'> MATMUL=2 ORIGINAL=26.913ms PATCH=5.519ms SPEEDUP=4.877x ERROR=4.28470946e-07
+PASS H=1024 FFN=2048 T=8 DTYPE=<class 'jax.numpy.float32'> MATMUL=2 ORIGINAL=33.599ms PATCH=33.255ms SPEEDUP=1.010x ERROR=0
+PASS H=2048 FFN=4096 T=1 DTYPE=<class 'jax.numpy.float32'> MATMUL=1 ORIGINAL=141.120ms PATCH=70.857ms SPEEDUP=1.992x ERROR=4.23438276e-07
+PASS H=2048 FFN=4096 T=8 DTYPE=<class 'jax.numpy.float32'> MATMUL=1 ORIGINAL=154.867ms PATCH=145.653ms SPEEDUP=1.063x ERROR=0
+PASS H=2048 FFN=4096 T=1 DTYPE=<class 'jax.numpy.float32'> MATMUL=2 ORIGINAL=130.916ms PATCH=68.067ms SPEEDUP=1.923x ERROR=4.32078389e-07
+PASS H=2048 FFN=4096 T=8 DTYPE=<class 'jax.numpy.float32'> MATMUL=2 ORIGINAL=145.683ms PATCH=159.338ms SPEEDUP=0.914x ERROR=0
+PASS H=6144 FFN=32768 T=1 DTYPE=<class 'jax.numpy.float32'> MATMUL=1 ORIGINAL=4039.528ms PATCH=1079.987ms SPEEDUP=3.740x ERROR=1.40868095e-06
+PASS H=6144 FFN=32768 T=1 DTYPE=<class 'jax.numpy.float32'> MATMUL=2 ORIGINAL=2719.293ms PATCH=1032.108ms SPEEDUP=2.635x ERROR=4.54156771e-07
+PASS H=256 FFN=512 T=1 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=1 ORIGINAL=1.807ms PATCH=1.459ms SPEEDUP=1.239x ERROR=0.00169536403
+PASS H=256 FFN=512 T=8 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=1 ORIGINAL=2.328ms PATCH=2.230ms SPEEDUP=1.044x ERROR=0
+PASS H=256 FFN=512 T=1 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=2 ORIGINAL=2.246ms PATCH=1.821ms SPEEDUP=1.233x ERROR=0.00163596538
+PASS H=256 FFN=512 T=8 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=2 ORIGINAL=2.427ms PATCH=2.496ms SPEEDUP=0.973x ERROR=0
+PASS H=1024 FFN=2048 T=1 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=1 ORIGINAL=11.825ms PATCH=5.815ms SPEEDUP=2.033x ERROR=0.00162499227
+PASS H=1024 FFN=2048 T=8 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=1 ORIGINAL=10.591ms PATCH=9.901ms SPEEDUP=1.070x ERROR=0
+PASS H=1024 FFN=2048 T=1 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=2 ORIGINAL=12.118ms PATCH=5.959ms SPEEDUP=2.033x ERROR=0.00162638517
+PASS H=1024 FFN=2048 T=8 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=2 ORIGINAL=9.675ms PATCH=9.965ms SPEEDUP=0.971x ERROR=0
+PASS H=2048 FFN=4096 T=1 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=1 ORIGINAL=83.519ms PATCH=60.846ms SPEEDUP=1.373x ERROR=0.00165436541
+PASS H=2048 FFN=4096 T=8 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=1 ORIGINAL=88.189ms PATCH=85.019ms SPEEDUP=1.037x ERROR=0
+PASS H=2048 FFN=4096 T=1 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=2 ORIGINAL=84.778ms PATCH=66.405ms SPEEDUP=1.277x ERROR=0.00165606089
+PASS H=2048 FFN=4096 T=8 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=2 ORIGINAL=97.918ms PATCH=93.547ms SPEEDUP=1.047x ERROR=0
+PASS H=6144 FFN=32768 T=1 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=1 ORIGINAL=3589.760ms PATCH=1095.135ms SPEEDUP=3.278x ERROR=0.00166404883
+PASS H=6144 FFN=32768 T=1 DTYPE=<class 'jax.numpy.bfloat16'> MATMUL=2 ORIGINAL=3139.373ms PATCH=983.197ms SPEEDUP=3.193x ERROR=0.00167186312
+ALL INTEGRATION TESTS PASSED
+	Command being timed: "python -u test_patch.py"
+	User time (seconds): 2279.04
+	System time (seconds): 233.51
+	Percent of CPU this job got: 1221%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:25.69
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11401188
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 93192574
+	Voluntary context switches: 56273
+	Involuntary context switches: 29276
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
