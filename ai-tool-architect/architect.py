@@ -34,7 +34,7 @@ def ask(prompt,cloud=False):
             log("API retry "+type(e).__name__);time.sleep(2**i)
     raise RuntimeError("API failed")
 TOOLS={"calculator":"Exact integer arithmetic","notepad":"External key/value memory","deduplicate":"Remove identical lines"}
-def experiment(kind,seed,tool):
+def experiment(kind,seed,tool,shared=None):
     rng=random.Random(seed)
     if kind=="arithmetic":
         nums=[rng.randrange(10000,99999) for _ in range(12)]
@@ -46,14 +46,14 @@ def experiment(kind,seed,tool):
         expected=str(pairs[target])
         evidence=json.dumps(pairs) if tool=="notepad" else ""
         # Both modes see the same initial facts; only tool mode receives them again at recall.
-        initial,_=ask("Memorize these facts in at most 35 words. Return JSON with memory string: "+json.dumps(pairs))
+        initial,_=shared if shared is not None else ask("Memorize these facts in at most 35 words. Return JSON with memory string: "+json.dumps(pairs))
         task+=". Your bounded prior memory: "+str(initial.get("memory",""))[:300]
     else:
         lines=[f"Fact {i}: {rng.randrange(100000,999999)}" for i in range(8)]
         data=lines*5;rng.shuffle(data)
         task="Return all distinct lines as JSON answer array: "+json.dumps(data)
         expected=sorted(lines);evidence=json.dumps(list(dict.fromkeys(data))) if tool=="deduplicate" else ""
-    prompt=task+"\nExternal tool result (empty if unavailable): "+evidence+"\nReturn JSON with answer, difficulty, missing_capability, requested_tool, expected_benefit. Report needs without blame."
+    prompt=task+"\nAvailable tool catalog: "+json.dumps(TOOLS)+". If something is missing, name a useful tool even if you cannot invoke it.\nExternal tool result (empty if unavailable): "+evidence+"\nReturn JSON with answer, difficulty, missing_capability, requested_tool, expected_benefit. Report needs without blame."
     start=time.monotonic();x,t=ask(prompt)
     answer=x.get("answer")
     ok=sorted(set(answer))==expected if isinstance(expected,list) and isinstance(answer,list) and all(isinstance(v,str) for v in answer) else str(answer).strip()==expected
@@ -67,28 +67,43 @@ def cycle():
     prior=root/"latest.json"
     previous=json.loads(prior.read_text()) if prior.exists() else {}
     log("PLANNING")
-    plan,_=ask("Choose next experiment from arithmetic, memory, deduplication. Previous evidence: "+json.dumps(previous,ensure_ascii=False)[-3500:]+" Return JSON kind, hypothesis, prompt (research question). Choose unexplored weakness.")
+    plan,_=ask("Choose next experiment from arithmetic, memory, deduplication. Previous evidence: "+json.dumps(previous,ensure_ascii=False)[-3500:]+" Return JSON kind, hypothesis, prompt (research question about the selected family, not a trivia question). Choose unexplored weakness.")
     kind=plan.get("kind")
     if kind not in ("arithmetic","memory","deduplication"):kind="memory"
     seed=random.SystemRandom().randrange(2**31)
     log("BASELINE "+kind)
     baseline=experiment(kind,seed,"none")
-    log("DIAGNOSIS")
-    diagnostic_prompt="Given this synthetic task result, identify missing capabilities as hypotheses, not facts. Available tools: "+json.dumps(TOOLS)+". Evidence: "+json.dumps(baseline,ensure_ascii=False)+" Return JSON tool (one registry name or none), rationale, next_prompt, proposed_new_tool."
+    log("CONTROL")
+    held=seed+1
+    shared=None
+    if kind=="memory":
+        rng=random.Random(held)
+        pairs={f"ID{i}":rng.randrange(100000,999999) for i in range(16)}
+        shared=ask("Memorize these facts in at most 35 words. Return JSON with memory string: "+json.dumps(pairs))
+    control=experiment(kind,held,"none",shared)
+    log("DIAGNOSIS AFTER CONTROL")
+    diagnostic_prompt="Identify what external resource could improve the task, even if an earlier trial succeeded. Self-reports are hypotheses. Available tools: "+json.dumps(TOOLS)+". Evidence: "+json.dumps([baseline,control],ensure_ascii=False)+" Return JSON tool (registry name or none), rationale, next_prompt, proposed_new_tool. If a trial failed, consider a concrete tool."
     try:diagnosis,_=ask(diagnostic_prompt,not a.local_only)
     except Exception as e:
         log("External diagnosis unavailable: "+type(e).__name__+"; local fallback");diagnosis,_=ask(diagnostic_prompt)
     tool=diagnosis.get("tool")
     if tool not in TOOLS:tool="none"
     log("RETEST "+tool)
-    # Fresh paired seed; both arms evaluated independently.
-    held=seed+1
-    control=experiment(kind,held,"none")
-    assisted=experiment(kind,held,tool)
-    result={"plan":plan,"baseline":baseline,"diagnosis":diagnosis,"heldout_control":control,"heldout_assisted":assisted,"limitations":"One held-out pair; tool outputs supplied by harness, not native tool calls. Memory setup is regenerated independently and its cost excluded. Self-report is not causal evidence."}
+    assisted=experiment(kind,held,tool,shared) if tool!="none" else None
+    result={"plan":plan,"baseline":baseline,"diagnosis":diagnosis,"control":control,"assisted":assisted,"limitations":"Diagnostic pair, not held-out validation: tool selected after observing control. Tool outputs supplied by harness. Shared memory setup cost excluded. Self-report is not causal evidence."}
+    if tool!="none":
+        fresh=held+1
+        shared2=None
+        if kind=="memory":
+            rng=random.Random(fresh)
+            pairs={f"ID{i}":rng.randrange(100000,999999) for i in range(16)}
+            shared2=ask("Memorize these facts in at most 35 words. Return JSON with memory string: "+json.dumps(pairs))
+        log("FRESH VALIDATION")
+        result["heldout_control"]=experiment(kind,fresh,"none",shared2)
+        result["heldout_assisted"]=experiment(kind,fresh,tool,shared2)
     path=out/"report.json";path.write_text(json.dumps(result,ensure_ascii=False,indent=2))
     tmp=root/"latest.tmp";tmp.write_text(path.read_text());tmp.replace(prior)
-    log("RESULT "+str(control["passed"])+" -> "+str(assisted["passed"])+" "+str(path))
+    log("RESULT "+str(control["passed"])+" -> "+str(assisted["passed"] if assisted else "not tested")+" "+str(path))
     if a.publish:publish(path)
 i=0
 while a.cycles==0 or i<a.cycles:
