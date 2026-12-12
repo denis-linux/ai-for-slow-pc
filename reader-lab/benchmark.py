@@ -43,9 +43,26 @@ def evaluate(rule,seed,cache):
 # Local reflection: compact playbook, not a full ACE implementation.
 old=""
 b,raw=evaluate(old,101,False)
-text,reflection=ask("You improve generic reading instructions. Return JSON with one field rule, at most 400 characters. Never skip source text. Do not include test answers.",json.dumps({"result":b,"output":raw}),False)
-candidate=parse(text)["rule"]
-if not isinstance(candidate,str) or len(candidate)>400 or count(candidate)>160:raise ValueError("Invalid rule")
+candidate=None
+reflection=[]
+feedback=""
+for attempt in range(5):
+    try:
+        text,m=ask("You improve generic reading instructions. Return JSON with one field rule containing a plain string, at most 400 characters and 160 tokens. Aim for 200 characters. Never skip source text. Do not include test answers. "+feedback,json.dumps({"result":b,"output":raw}),False)
+        reflection.append(m)
+        rule=parse(text)["rule"]
+        if not isinstance(rule,str):raise ValueError("rule must be a string")
+        n=count(rule)
+        if not rule.strip() or len(rule)>400 or n>160:raise ValueError(f"rule length: {len(rule)} characters, {n} tokens")
+        candidate=rule
+        break
+    except (ValueError,TypeError,KeyError) as e:
+        feedback="Previous response rejected: "+str(e)+". Return a shorter valid JSON string."
+        print(f"Reflection retry {attempt+1}/5: {e}",flush=True)
+if candidate is None:
+    raise SystemExit("No valid methodology after five attempts; no policy changed. Repeat benchmark to retry.")
+print("Accepted for testing:",candidate,flush=True)
+
 rows=[]
 for i in range(max(2,a.trials)):
     seed=1000+i
