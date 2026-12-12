@@ -1,0 +1,98 @@
+[
+  {
+    "task": "dot",
+    "mode": "RAW",
+    "passed": false,
+    "attempts": 1,
+    "tokens": 1229,
+    "seconds": 40.07
+  },
+  {
+    "task": "dot",
+    "mode": "SELF",
+    "passed": false,
+    "attempts": 3,
+    "tokens": 5519,
+    "seconds": 124.19
+  },
+  {
+    "task": "dot",
+    "mode": "IDE",
+    "passed": false,
+    "attempts": 3,
+    "tokens": 5674,
+    "seconds": 125.61
+  },
+  {
+    "task": "parse",
+    "mode": "RAW",
+    "passed": true,
+    "attempts": 1,
+    "tokens": 496,
+    "seconds": 13.61
+  },
+  {
+    "task": "parse",
+    "mode": "SELF",
+    "passed": true,
+    "attempts": 3,
+    "tokens": 2535,
+    "seconds": 52.98
+  },
+  {
+    "task": "parse",
+    "mode": "IDE",
+    "passed": true,
+    "attempts": 1,
+    "tokens": 496,
+    "seconds": 13.72
+  },
+  {
+    "task": "unique",
+    "mode": "RAW",
+    "passed": true,
+    "attempts": 1,
+    "tokens": 348,
+    "seconds": 8.98
+  },
+  {
+    "task": "unique",
+    "mode": "SELF",
+    "passed": true,
+    "attempts": 3,
+    "tokens": 2341,
+    "seconds": 49.27
+  },
+  {
+    "task": "unique",
+    "mode": "IDE",
+    "passed": true,
+    "attempts": 1,
+    "tokens": 348,
+    "seconds": 9.04
+  },
+  {
+    "task": "lower",
+    "mode": "RAW",
+    "passed": true,
+    "attempts": 1,
+    "tokens": 369,
+    "seconds": 9.53
+  },
+  {
+    "task": "lower",
+    "mode": "SELF",
+    "passed": false,
+    "attempts": 3,
+    "tokens": 1711,
+    "seconds": 34.93
+  },
+  {
+    "task": "lower",
+    "mode": "IDE",
+    "passed": true,
+    "attempts": 1,
+    "tokens": 369,
+    "seconds": 9.64
+  }
+]
