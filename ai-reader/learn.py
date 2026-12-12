@@ -10,7 +10,7 @@ p.add_argument("--out",type=P)
 a=p.parse_args()
 root=P.home()/"ai-reader"/"learning";root.mkdir(parents=True,exist_ok=True)
 lock=(root/"lock").open("w");fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-policy=root/"methodology.json"
+policy=root/"methodology-v2.json"
 reader=P(__file__).with_name("reader.py")
 def save(path,obj):
     tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(obj,ensure_ascii=False,indent=2));tmp.replace(path)
@@ -49,7 +49,7 @@ def cycle():
     book,facts=fixture(folder,seed)
     print("BASELINE",flush=True);b=run(book,folder/"baseline",current);bs=score(b,facts)
     print("REFLECTION",bs,flush=True)
-    proposal=ask("Текущая методология: "+json.dumps(current,ensure_ascii=False)+"\nОценка: "+json.dumps(bs)+"\nОжидаемые пары: "+json.dumps(facts)+"\nКонспект: "+b["notes"][:3500]+"\nПамять: "+b["context"][:1500]+"\nЧто не хватило? Предложи общую инструкцию без конкретных тестовых фактов, максимум 1000 символов, и chunk_fraction от 0.25 до 0.5. JSON: instructions, chunk_fraction, diagnosis, requested_tool. Не добавляй код.")
+    proposal=ask("Текущая методология: "+json.dumps(current,ensure_ascii=False)+"\nОценка: "+json.dumps(bs)+"\nОжидаемые пары: "+json.dumps(facts)+"\nКонспект: "+b["notes"][:3500]+"\nПамять: "+b["context"][:1500]+"\nЧто не хватило? Предложи общую инструкцию без конкретных тестовых фактов, максимум 1000 символов, и chunk_fraction от 0.25 до 0.5. JSON: instructions, chunk_fraction, diagnosis, requested_tool. Не добавляй код. Методология должна подходить для любых книг, не только лабораторных журналов. Запрещено пропускать строки, главы или части текста. chunk_fraction определяет размер фрагмента, а не долю прочитанного документа. Сохраняй определения, факты, связи и аргументы в конспекте независимо от рабочей памяти.")
     rule=proposal["instructions"];fraction=proposal["chunk_fraction"]
     if not isinstance(rule,str) or len(rule)>1000 or not isinstance(fraction,(int,float)) or not 0.25<=fraction<=0.5:raise ValueError("Invalid proposal")
     candidate={"instructions":rule,"chunk_fraction":fraction}
@@ -57,7 +57,7 @@ def cycle():
     fresh=folder/"validation";fresh.mkdir();book2,facts2=fixture(fresh,seed+1)
     print("VALIDATION CURRENT",flush=True);old=score(run(book2,fresh/"current",current),facts2)
     print("VALIDATION CANDIDATE",flush=True);new=score(run(book2,fresh/"candidate",candidate),facts2)
-    accepted=new["notes"]>=old["notes"] and new["context"]>=old["context"] and (new["notes"]>old["notes"] or new["context"]>old["context"] or new["tokens"]<=0.9*old["tokens"])
+    accepted=new["notes"]==len(facts2) and new["context"]==len(facts2) and (new["notes"]>old["notes"] or new["context"]>old["context"] or new["tokens"]<=0.9*old["tokens"])
     report={"baseline":bs,"proposal":proposal,"current":old,"candidate":new,"accepted":accepted,"limitations":"One synthetic validation document; regex association proxy, not semantic correctness. Reflection costs excluded from reading metrics. Tool requests recorded, not executed."}
     save(folder/"report.json",report)
     if accepted:save(policy,candidate)
