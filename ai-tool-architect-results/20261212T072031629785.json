@@ -1,0 +1,94 @@
+{
+  "plan": {
+    "kind": "arithmetic",
+    "hypothesis": "The model will incorrectly compute the sum of two large integers that exceed typical 32‑bit integer limits, demonstrating a lack of arbitrary‑precision arithmetic handling.",
+    "prompt": "What is the result of adding 9,223,372,036,854,775,807 and 1?"
+  },
+  "baseline": {
+    "kind": "arithmetic",
+    "seed": 102952255,
+    "tool": "none",
+    "passed": true,
+    "answer": "692407",
+    "expected": "692407",
+    "self_report": {
+      "difficulty": "low",
+      "missing_capability": null,
+      "requested_tool": null,
+      "expected_benefit": null
+    },
+    "tokens": 370,
+    "seconds": 6.17
+  },
+  "diagnosis": {
+    "tool": "calculator",
+    "rationale": "The second trial succeeded but the self-report explicitly requested a calculator for exact integer arithmetic, indicating perceived benefit. Using the calculator can reduce mental load, minimize manual computation errors, and likely lower latency for similar arithmetic tasks.",
+    "next_prompt": "Proceed with the next arithmetic task using the calculator tool for exact integer arithmetic.",
+    "proposed_new_tool": "calculator"
+  },
+  "control": {
+    "kind": "arithmetic",
+    "seed": 102952256,
+    "tool": "none",
+    "passed": true,
+    "answer": "673381",
+    "expected": "673381",
+    "self_report": {
+      "difficulty": "low",
+      "missing_capability": null,
+      "requested_tool": "calculator",
+      "expected_benefit": "exact integer arithmetic"
+    },
+    "tokens": 370,
+    "seconds": 9.41
+  },
+  "assisted": {
+    "kind": "arithmetic",
+    "seed": 102952256,
+    "tool": "calculator",
+    "passed": true,
+    "answer": "673381",
+    "expected": "673381",
+    "self_report": {
+      "difficulty": "easy",
+      "missing_capability": null,
+      "requested_tool": "calculator",
+      "expected_benefit": "Compute the exact sum of the provided list of integers"
+    },
+    "tokens": 340,
+    "seconds": 3.85
+  },
+  "limitations": "Diagnostic pair, not held-out validation: tool selected after observing control. Tool outputs supplied by harness. Shared memory setup cost excluded. Self-report is not causal evidence.",
+  "heldout_control": {
+    "kind": "arithmetic",
+    "seed": 102952257,
+    "tool": "none",
+    "passed": true,
+    "answer": "564513",
+    "expected": "564513",
+    "self_report": {
+      "difficulty": "low",
+      "missing_capability": null,
+      "requested_tool": null,
+      "expected_benefit": null
+    },
+    "tokens": 369,
+    "seconds": 6.11
+  },
+  "heldout_assisted": {
+    "kind": "arithmetic",
+    "seed": 102952257,
+    "tool": "calculator",
+    "passed": true,
+    "answer": "564513",
+    "expected": "564513",
+    "self_report": {
+      "difficulty": "easy",
+      "missing_capability": null,
+      "requested_tool": "calculator",
+      "expected_benefit": "exact integer arithmetic"
+    },
+    "tokens": 370,
+    "seconds": 4.84
+  }
+}
