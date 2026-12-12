@@ -1,0 +1,2 @@
+# Reader Lab
+Isolated files, shared existing GPT API. Install: `bash reader-lab/install.sh`. Run: `python3 -u ~/reader-lab/benchmark.py --trials 5`. Reports and accepted playbook in ~/reader-lab. Tests compact reflection instructions and cache_prompt separately and together. Not full ACE or Memory Inception. No changes to production Reader or service. Cache hits need verification. Reports local only.
