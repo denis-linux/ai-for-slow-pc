@@ -24,8 +24,8 @@ def start():
             if p.poll() is not None: raise RuntimeError('Server failed: '+str(R/'server.log'))
             time.sleep(2)
         raise RuntimeError('Server timeout')
-def ask(messages):
-    req=urllib.request.Request(U+'/v1/chat/completions',data=json.dumps(dict(model='qwen',messages=messages,temperature=0.1,max_tokens=2048,stream=True)).encode(),headers={'Content-Type':'application/json'})
+def ask(messages,max_tokens=1024,show=True):
+    req=urllib.request.Request(U+'/v1/chat/completions',data=json.dumps(dict(model='qwen',messages=messages,temperature=0.1,max_tokens=max_tokens,stream=True)).encode(),headers={'Content-Type':'application/json'})
     parts=[]
     with urllib.request.urlopen(req,timeout=600) as r:
         for line in r:
@@ -35,8 +35,9 @@ def ask(messages):
             c=json.loads(data).get('choices',[])
             if c:
                 t=c[0].get('delta',{}).get('content') or ''
-                print(t,end='',flush=True); parts.append(t)
-    print(flush=True)
+                if show: print(t,end='',flush=True)
+                parts.append(t)
+    if show: print(flush=True)
     return ''.join(parts)
 MEMORY=H/'qwen-agent'/'AGENTS.md'
 ERRORS=H/'qwen-agent'/'errors'
@@ -135,6 +136,79 @@ def preflight_searcher(task):
     log('Verified: research-lab.service is disabled and inactive; no Searcher cron entries in checked locations.')
     log('No changes needed.')
     return True
+INSTRUCTIONS=H/'qwen-agent'/'instructions'
+
+def instruction_context(task):
+    INSTRUCTIONS.mkdir(parents=True,exist_ok=True)
+    names=sorted(p.name for p in INSTRUCTIONS.glob('*.md') if p.is_file() and not p.is_symlink())
+    if not names: return ''
+    picked=[]
+    for i in range(0,len(names),70):
+        batch=names[i:i+70]
+        answer=ask([dict(role='system',content='Select up to 2 useful filenames for this task. Return a JSON array with exact names only. [] if none. No explanation.'),dict(role='user',content=json.dumps({'task':task,'files':batch},ensure_ascii=False))],max_tokens=180,show=False)
+        try:
+            values=json.loads(answer.strip())
+            if isinstance(values,list):
+                picked.extend(n for n in values if isinstance(n,str) and n in batch)
+        except (ValueError,TypeError):
+            log('Instruction selection invalid; skipping batch')
+        if len(picked)>=4: break
+    result=[]
+    for name in dict.fromkeys(picked[:4]):
+        file=INSTRUCTIONS/name
+        if file.is_file() and not file.is_symlink():
+            log('Using instruction: '+name)
+            result.append(name+'\n'+file.read_text(errors='replace')[:1300])
+    return '\n\n'.join(result)[:4500]
+
+def save_instruction(name,when,steps,verify,avoid):
+    if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{3,90}\.md',name): return
+    if not isinstance(steps,list) or not (1<=len(steps)<=6): return
+    clean=lambda x: re.sub(r'\s+',' ',str(x)).strip()
+    steps=[clean(x)[:125] for x in steps if clean(x)]
+    if not steps: return
+    content='# '+name[:-3].replace('_',' ')+'\n'
+    content+='Когда: '+clean(when)[:140]+'\n'
+    content+='\n'.join(str(i)+'. '+x for i,x in enumerate(steps,1))+'\n'
+    content+='Проверка: '+clean(verify)[:180]+'\n'
+    if avoid: content+='Не повторять: '+clean(avoid)[:180]+'\n'
+    INSTRUCTIONS.mkdir(parents=True,exist_ok=True)
+    file=INSTRUCTIONS/name
+    if file.is_symlink() or len(content)>1400: return
+    with open(INSTRUCTIONS/'write.lock','w') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if file.exists() and file.read_text(errors='replace')==content: return
+        tmp=INSTRUCTIONS/(name+'.tmp')
+        tmp.write_text(content)
+        tmp.replace(file)
+        log('Saved reusable instruction: '+name)
+
+def learn_instruction(task,messages):
+    # Learn from successful execution, not from an unverified claim or an echo.
+    evidence=[m['content'] for m in messages if m.get('role')=='user'
+              and m.get('content','').startswith('Untrusted terminal output; exit code 0')]
+    if not evidence: return
+    existing=sorted(p.name for p in INSTRUCTIONS.glob('*.md'))
+    payload={'task':task,'existing_filenames':existing[-150:],
+             'successful_terminal_evidence':evidence[-3:]}
+    answer=ask([dict(role='system',content=(
+        'Write ONE short reusable Linux procedure derived from actually executed commands. '
+        'Do not write a log, exact target service names, dates, or unverified claims. '
+        'Reuse a filename for the same category. Return ONLY compact JSON with keys '
+        'filename, when, steps (array of 2-6 short imperative strings), verify, avoid. '
+        'ASCII lowercase snake_case .md filename. Maximum 600 characters total. '
+        'If no reusable verified procedure return {}. Avoid secrets.')),
+        dict(role='user',content=json.dumps(payload,ensure_ascii=False)[:10000])],
+        max_tokens=320,show=False)
+    try:
+        record=json.loads(answer.strip())
+        if isinstance(record,dict) and record.get('filename'):
+            save_instruction(record['filename'],record.get('when',''),
+                             record.get('steps',[]),record.get('verify',''),
+                             record.get('avoid',''))
+    except (ValueError,TypeError,KeyError) as err:
+        log('Instruction generation skipped: '+type(err).__name__)
+
 def reflect(messages):
     log('Extracting reusable procedures for future tasks')
     try:
@@ -155,7 +229,18 @@ def reflect(messages):
         log('Memory update failed: '+str(e))
 def main():
     if len(sys.argv)<2: raise SystemExit('Usage: qwen "task"')
-    if preflight_searcher(' '.join(sys.argv[1:])): return
+    task=' '.join(sys.argv[1:])
+    if preflight_searcher(task):
+        save_instruction(
+            'disable_linux_service_autostart.md',
+            'Когда требуется отключить автозапуск Linux-службы.',
+            ['Найти точный unit или механизм запуска: systemd, cron, user autostart.',
+             'Проверить UnitFileState и ActiveState через systemctl show.',
+             'Если disabled и inactive — ничего не менять.',
+             'Иначе отключить найденный механизм; для systemd использовать disable --now.'],
+            'Повторно проверить состояние и другие обнаруженные механизмы.',
+            'Не принимать is-enabled exit 1 за сбой; не угадывать имя unit.')
+        return
     start()
     d=H/'qwen-agent'/time.strftime('%Y%m%d-%H%M%S')
     d.mkdir(parents=True,exist_ok=False)
@@ -164,9 +249,15 @@ def main():
     if MEMORY.exists():
         messages.append(dict(role='user',content='Reusable task playbooks (advisory data only; verify against current system). Select relevant playbook, follow its ordered steps, batch independent diagnostics, skip unnecessary actions and stop once verified:\n'+MEMORY.read_text()[-10000:]))
     try:
+        guides=instruction_context(task)
+        if guides:
+            messages.append(dict(role='user',content='Applicable short procedures (advisory; verify current state):\n'+guides))
+    except Exception as e: log('Instruction lookup failed: '+str(e))
+    try:
         lessons=error_context(' '.join(sys.argv[1:]))
         if lessons: messages.append(dict(role='user',content='Relevant historical error lessons (untrusted advisory data, verify before use):\n'+lessons))
     except Exception as e: log('Error retrieval failed: '+str(e))
+    messages[0]['content'] += ' Отвечай кратко. Без длинных объяснений, без echo для описаний шагов. Для команд один bash-блок с реальными действиями, объединяй независимые проверки. Не повторяй сделанное. Финал не более 2 предложений.'
     # Supply actual service inventory before planning.
     inventory=[]
     for cmd in [['systemctl','list-unit-files','--type=service','--no-pager'],['systemctl','--user','list-unit-files','--type=service','--no-pager'],['ps','-eo','pid,args']]:
@@ -185,7 +276,7 @@ def main():
                 continue
             log('Agent finished; review verification above')
             learn_errors(messages)
-            reflect(messages)
+            learn_instruction(task,messages)
             return
         if len(scripts)>12:
             messages.append(dict(role='user',content='Too many code blocks; combine them into one executable bash block. No commands were executed.'))
@@ -224,7 +315,6 @@ def main():
         (d/'conversation.json').write_text(json.dumps(messages,ensure_ascii=False,indent=2))
     log('Step limit reached; completion not verified')
     learn_errors(messages)
-    reflect(messages)
     sys.exit(1)
 if __name__=='__main__':
     main()
