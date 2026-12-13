@@ -1,0 +1,20 @@
+name: Qwen agent Python checks
+on:
+  push:
+    paths:
+      - research/qwen-agent/**
+      - .github/workflows/qwen-agent-check.yml
+  pull_request:
+    paths:
+      - research/qwen-agent/**
+      - .github/workflows/qwen-agent-check.yml
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check
+        run: python3 -m py_compile research/qwen-agent/qwen.py
+      - name: Offline regression tests
+        run: python3 -m unittest discover -s research/qwen-agent -p 'test_*.py' -v
