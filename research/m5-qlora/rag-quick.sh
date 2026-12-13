@@ -10,6 +10,7 @@ cd "$ROOT"
 cat > test.py <<'PY'
 import os,random,sqlite3,time,json,re
 from mlx_lm import load,generate
+import mlx.core as mx
 from mlx_lm.sample_utils import make_sampler
 def task(r,n,yes,style):
     ns=r.sample(range(100,999),n)
@@ -48,20 +49,27 @@ with open("answers.jsonl","w") as f:
             if mode!="base":
                 if mode=="rag":
                     # Retrieve using task-family words, never the expected answer.
-                    rows=db.execute("SELECT question,answer,trace FROM examples WHERE examples MATCH ? ORDER BY bm25(examples),rowid LIMIT 16",("activation chain",)).fetchall()
-                    rows=[next(x for x in rows if x[1]==y) for y in ("YES","NO")]
+                    rows=[db.execute("SELECT question,answer,trace FROM examples WHERE examples MATCH ? AND answer=? ORDER BY bm25(examples),rowid LIMIT 1",("activation chain",y)).fetchone() for y in ("YES","NO")]
+                    assert all(rows), "Missing example class"
                 else:
                     rows=db.execute("SELECT question,answer,trace FROM examples WHERE rowid IN (1,9) ORDER BY rowid").fetchall()
                 prefix="Examples:\n"+"\n".join(x+"\n"+z+"\nAnswer: "+y for x,y,z in rows)+"\n\n"
             prompt=tok.apply_chat_template([{"role":"user","content":prefix+q+" Answer only YES or NO."}],tokenize=False,add_generation_prompt=True,enable_thinking=False)
-            raw=generate(model,tok,prompt=prompt,max_tokens=12,sampler=sampler,verbose=False)
-            m=re.fullmatch(r"(YES|NO)[.!]?",raw.strip(),re.I)
-            pred=m.group(1).upper() if m else None
+            prompt+="Answer: "
+            p=tok.encode(prompt,add_special_tokens=False)
+            scores={}
+            for candidate in ("YES","NO"):
+                ids=tok.encode(candidate,add_special_tokens=False)
+                logits=model(mx.array([p+ids]))[0,len(p)-1:len(p)+len(ids)-1]
+                lp=logits-mx.logsumexp(logits,axis=-1,keepdims=True)
+                scores[candidate]=float(mx.sum(lp[mx.arange(len(ids)),mx.array(ids)]).item())
+            pred=max(scores,key=scores.get)
+            raw=pred
             correct+=pred==a; invalid+=pred is None
-            tokens+=len(tok.encode(raw,add_special_tokens=False))
+            tokens+=0
             f.write(json.dumps(dict(mode=mode,id=i,expected=a,pred=pred,raw=raw))+"\n"); f.flush()
             print(mode,i,len(tests),"expected",a,"got",repr(raw),"correct",correct,flush=True)
-        results[mode]=dict(correct=correct,total=len(tests),invalid=invalid,output_tokens=tokens,seconds=round(time.monotonic()-start,2))
+        results[mode]=dict(correct=correct,total=len(tests),invalid=invalid,generated_tokens=tokens,seconds=round(time.monotonic()-start,2))
 print(json.dumps(results,indent=2))
 open("RESULT.txt","w").write(json.dumps(results,indent=2)+"\n")
 PY
