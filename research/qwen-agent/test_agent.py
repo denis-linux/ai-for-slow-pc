@@ -4,6 +4,7 @@ import ast
 import importlib.util
 import pathlib
 import types
+import tempfile
 import unittest
 from unittest import mock
 
@@ -43,6 +44,30 @@ systemctl show -p ActiveState example.service
         p=types.SimpleNamespace(returncode=0,stdout='ActiveState=active\nUnitFileState=enabled\n')
         with mock.patch.object(agent.subprocess,'run',return_value=p):
             self.assertFalse(agent.preflight_searcher('Убери Searcher из автозагрузки'))
+
+    def test_instruction_written_compactly_and_reused(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(agent,'INSTRUCTIONS',pathlib.Path(tmp)):
+            agent.save_instruction('disable_linux_service_autostart.md','when service autostart should be disabled',
+                ['Identify target','Check state','Skip changes if already disabled'],
+                'UnitFileState disabled and inactive','Do not retry same script')
+            p=pathlib.Path(tmp)/'disable_linux_service_autostart.md'
+            self.assertTrue(p.exists())
+            self.assertLess(len(p.read_text()),1400)
+            self.assertIn('3. Skip changes',p.read_text())
+            agent.save_instruction('disable_linux_service_autostart.md','same category',
+                ['Check actual service','Verify result'],'service disabled','avoid assumptions')
+            self.assertEqual(len(list(pathlib.Path(tmp).glob('*.md'))),1)
+            self.assertIn('Check actual service',p.read_text())
+
+    def test_retrieve_relevant_instruction_only(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(agent,'INSTRUCTIONS',pathlib.Path(tmp)):
+            p=pathlib.Path(tmp)
+            (p/'disable_autostart.md').write_text('Check systemd state')
+            (p/'other_task.md').write_text('UNRELATED PRIVATE CONTENT')
+            with mock.patch.object(agent,'ask',return_value='["disable_autostart.md"]'):
+                text=agent.instruction_context('Disable a service')
+            self.assertIn('Check systemd state',text)
+            self.assertNotIn('UNRELATED',text)
 
 if __name__=='__main__':
     unittest.main()
