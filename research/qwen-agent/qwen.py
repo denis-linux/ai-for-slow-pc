@@ -247,10 +247,74 @@ def run_known_tool(task):
     log('Tool: '+p.name)
     return subprocess.run([sys.executable,str(p)],stdin=subprocess.DEVNULL,timeout=30).returncode
 
+
+def learn_readonly_tool(task):
+    # Experimental bounded tool synthesis: Python data processing only.
+    # Host data collection is controlled by the runner, not generated code.
+    if not re.fullmatch(r'(?i)(проверь|покажи|узнай) температуру процессора[.!]?',task.strip()):
+        return None
+    import ast
+    name='cpu_temperature'
+    p=TOOLS/(name+'.py')
+    def collect():
+        readings=[]
+        for base in pathlib.Path('/sys/class/hwmon').glob('hwmon*'):
+            try:
+                if (base/'name').read_text().strip() not in ('coretemp','k10temp','zenpower'): continue
+                for sensor in base.glob('temp*_input'):
+                    label=sensor.with_name(sensor.name.replace('_input','_label'))
+                    readings.append([label.read_text().strip() if label.exists() else sensor.stem,int(sensor.read_text())])
+            except (OSError,ValueError): continue
+        return readings
+    def validate(source):
+        tree=ast.parse(source)
+        allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.ListComp,ast.comprehension,ast.Name,ast.Load,ast.Store,ast.Tuple,ast.List,ast.BinOp,ast.Div,ast.Constant)
+        if any(not isinstance(n,allowed) for n in ast.walk(tree)): raise ValueError('Unsupported syntax')
+        if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef) or tree.body[0].name!='convert': raise ValueError('Expected convert function')
+        if any(isinstance(n,ast.Name) and n.id.startswith('_') for n in ast.walk(tree)): raise ValueError('Invalid name')
+        if len(list(ast.walk(tree)))>80: raise ValueError('Tool too complex')
+        ns={}
+        exec(compile(tree,'<tool>','exec'),{'__builtins__':{}},ns)
+        fn=ns['convert']
+        for sample in ([['CPU',42000],['Core',51500]],[],[['CPU',-1000]]):
+            if fn(sample)!=[(label,value/1000) for label,value in sample]: raise ValueError('Conversion test failed')
+        return fn
+    if p.exists():
+        try: fn=validate(p.read_text())
+        except Exception as e:
+            log('Stored tool rejected: '+str(e))
+            return 1
+        log('Reusing tool: '+p.name)
+    else:
+        start()
+        log('Generating Python tool: '+name)
+        feedback=''
+        for _ in range(3):
+            source=ask([dict(role='system',content='Return ONLY Python source, no markdown. Define convert(readings), where readings is a list of [label, millidegrees Celsius] pairs. Return a list of tuples (label, degrees Celsius). Use a list comprehension. No imports, calls, IO or other functions.'),dict(role='user',content=task+'\n'+feedback)],max_tokens=180,show=False).strip()
+            try:
+                fn=validate(source)
+                tmp=p.with_suffix('.tmp')
+                tmp.write_text(source+'\n')
+                tmp.replace(p)
+                log('Generated tool passed 3 fixture tests: '+p.name)
+                break
+            except Exception as e:
+                feedback=str(e)
+                log('Tool test failed: '+feedback)
+        else: return 1
+    readings=collect()
+    if not readings:
+        log('CPU temperature sensors unavailable')
+        return 1
+    for label,value in fn(readings): print(f'{label}: {value:.1f} C')
+    return 0
+
 def main():
     if len(sys.argv)<2: raise SystemExit('Usage: qwen "task"')
     task=' '.join(sys.argv[1:])
     init_tools()
+    result=learn_readonly_tool(task)
+    if result is not None: raise SystemExit(result)
     result=run_known_tool(task)
     if result is not None: raise SystemExit(result)
     if preflight_searcher(task):
