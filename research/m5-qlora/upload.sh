@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Upload only synthetic experiment reports to the user's PRIVATE GitHub repository.
+# Upload only synthetic experiment reports to the user's PUBLIC GitHub repository.
 set -euo pipefail
 
 MODE="${1:-causal}"
@@ -26,7 +26,7 @@ if [ "$(uname -s)" != "Darwin" ]; then
   exit 1
 fi
 
-REPO="denis-linux/ai-research-lab"
+REPO="denis-linux/ai-for-slow-pc"
 BRANCH="m5-results-$MODE"
 REMOTE="https://github.com/$REPO.git"
 RUN_ID="$(basename "$RUN")"
@@ -45,7 +45,7 @@ ASK
 chmod 700 "$ASKPASS"
 
 if [ -z "${M5_GITHUB_TOKEN:-}" ]; then
-  printf "GitHub fine-grained PAT (private repo ai-research-lab, Contents read/write): " > /dev/tty
+  printf "GitHub fine-grained PAT (public repo ai-for-slow-pc, Contents read/write): " > /dev/tty
   IFS= read -r -s M5_GITHUB_TOKEN < /dev/tty
   printf "\n" > /dev/tty
 fi
@@ -56,7 +56,7 @@ export M5_GITHUB_TOKEN
 export GIT_ASKPASS="$ASKPASS"
 export GIT_TERMINAL_PROMPT=0
 
-echo "=== AUTHENTICATE + CLONE PRIVATE REPO ==="
+echo "=== AUTHENTICATE + CLONE PUBLIC REPO ==="
 if git -c credential.helper= ls-remote --exit-code --heads "$REMOTE" "refs/heads/$BRANCH" >/dev/null 2>&1; then
   git -c credential.helper= clone --quiet --depth=1 --branch "$BRANCH" "$REMOTE" "$WORK/repo"
 else
@@ -74,8 +74,7 @@ from pathlib import Path
 import os, re, json
 src=Path(os.environ["M5_RUN_SOURCE"])
 dst=Path(os.environ["M5_RUN_DEST"])
-allow=["baseline.log","training.log","trained.log","comparison.txt",
-       "baseline-summary.json","trained-summary.json"]
+allow=["baseline-summary.json","trained-summary.json"]
 patterns=[
     (re.compile(r'(?i)Bearer\s+\S+'), 'Bearer <REDACTED>'),
     (re.compile(r'(?:github_pat_|ghp_|gho_|ghu_|ghs_|ghr_|hf_)[A-Za-z0-9_]{12,}'), '<REDACTED_TOKEN>'),
@@ -84,17 +83,26 @@ patterns=[
     (re.compile(r'/home/[^/\s]+'), '<HOME>'),
 ]
 copied=[]
+# Publish only numeric summaries and a fixed diagnostic classification, not raw logs.
+status="unknown"
+for name in ("baseline.log","training.log","trained.log"):
+    f=src/name
+    if f.is_file():
+        s=f.read_text(errors="replace")
+        if "429 Too Many Requests" in s or "HTTP Error 429" in s: status="huggingface_rate_limit"
+        elif "Traceback" in s and status=="unknown": status="python_error"
 for name in allow:
     f=src/name
     if not f.is_file(): continue
-    s=f.read_text(errors="replace")
-    for p,repl in patterns: s=p.sub(repl,s)
-    (dst/name).write_text(s)
+    obj=json.loads(f.read_text())
+    safe={k:v for k,v in obj.items() if k in ("correct","total","invalid","seconds","accuracy") and type(v) in (int,float)}
+    (dst/name).write_text(json.dumps(safe,indent=2)+"\n")
     copied.append(name)
 (dst/"upload-status.json").write_text(json.dumps({
     "experiment":os.environ["M5_MODE"],
     "run_id":src.name,
     "files":copied,
+    "diagnostic":status,
     "baseline_result_present":(src/"baseline-summary.json").is_file(),
     "trained_result_present":(src/"trained-summary.json").is_file(),
 },indent=2)+"\n")
@@ -106,7 +114,7 @@ git -C "$WORK/repo" config user.name "M5 Experiment Reporter"
 git -C "$WORK/repo" config user.email "m5-reporter@users.noreply.github.com"
 git -C "$WORK/repo" add -- "research/m5-qlora/results/$MODE/$RUN_ID"
 if git -C "$WORK/repo" diff --cached --quiet; then
-  echo "Reports already match private repository."
+  echo "Reports already match public repository."
 else
   git -C "$WORK/repo" commit -q -m "m5: upload $MODE diagnostics $RUN_ID"
   git -C "$WORK/repo" -c credential.helper= push -q -u origin "$BRANCH"
