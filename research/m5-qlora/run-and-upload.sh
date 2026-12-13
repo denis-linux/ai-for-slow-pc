@@ -6,7 +6,7 @@ case "$MODE" in causal|logic) ;; *) echo "Use causal or logic"; exit 2;; esac
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ -z "${M5_GITHUB_TOKEN:-}" ]; then
-  printf "GitHub fine-grained PAT for private ai-research-lab (Contents read/write): " > /dev/tty
+  printf "GitHub fine-grained PAT for public ai-for-slow-pc (Contents read/write): " > /dev/tty
   IFS= read -r -s M5_GITHUB_TOKEN < /dev/tty
   printf "\n" > /dev/tty
   export M5_GITHUB_TOKEN
