@@ -69,5 +69,18 @@ systemctl show -p ActiveState example.service
             self.assertIn('Check systemd state',text)
             self.assertNotIn('UNRELATED',text)
 
+    def test_generated_python_fenced_and_plain(self):
+        source='def convert(readings):\n    return [(label, value / 1000) for label, value in readings]\n'
+        fenced='Explanation:\n'+chr(96)*3+'python\n'+source+chr(96)*3
+        self.assertEqual(agent.extract_generated_python(fenced),source.strip())
+        self.assertEqual(agent.extract_generated_python(source),source.strip())
+        fn=agent.validate_cpu_temperature_tool(source)
+        self.assertEqual(fn([['CPU',42500]]),[('CPU',42.5)])
+
+    def test_generated_python_rejects_prose_and_unsafe_calls(self):
+        self.assertRaises(ValueError,agent.extract_generated_python,'I will create a tool')
+        source='def convert(readings):\n    return __import__("os").system("id")'
+        self.assertRaises(ValueError,agent.validate_cpu_temperature_tool,source)
+
 if __name__=='__main__':
     unittest.main()
