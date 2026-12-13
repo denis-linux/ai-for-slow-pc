@@ -59,10 +59,11 @@ def error_context(task):
         p=ERRORS/n
         if p.is_file() and not p.is_symlink():
             body=p.read_text(errors='replace')
-            if '## verified\\nTrue' not in body: continue
+            section=body.lower().split('## verified')
+            if len(section)<2 or section[-1].strip() != 'true': continue
             log('Reading verified error lesson: '+n)
-            out.append(n+'\\n'+body[:1800])
-    return '\\n'.join(out)[:6000]
+            out.append(n+'\n'+body[:1800])
+    return '\n'.join(out)[:6000]
 def learn_errors(messages):
     ERRORS.mkdir(parents=True,exist_ok=True)
     log('Reviewing task errors')
